@@ -1,3 +1,6 @@
+import { _ } from '../i18n';
+import type { UIHost } from './UI';
+
 /**
  * "Görmeye değecek yerler" – curated destinations for the topbar dropdown.
  * body: Solar-System body id · star: HYG proper name (resolved through the catalogue search)
@@ -14,6 +17,92 @@ export interface Place {
 export interface PlaceGroup {
   title: string;
   items: Place[];
+}
+
+export interface PlaceDestination {
+  key: string;
+  name: string;
+  go(): void;
+}
+
+/** Resolve once using the same rules for the standard Places menu and Easy Explore. */
+export function resolvePlace(host: UIHost, place: Place): PlaceDestination | null {
+  const u = host.universe;
+  const name = _(place.label);
+  if (place.kind === 'body') {
+    if (!u.system('c0').bodies.some((body) => body.id === place.ref)) return null;
+    return { key: `body:${place.ref}`, name, go: () => host.goToBodyId(place.ref) };
+  }
+  if (place.kind === 'blackhole') {
+    if (!u.blackHole(place.ref)) return null;
+    return { key: `blackhole:${place.ref}`, name, go: () => host.goToBlackHole(place.ref) };
+  }
+  if (place.kind === 'landmark') {
+    const landmark = u.landmark(place.ref);
+    if (!landmark) return null;
+    const index = u.landmarks.indexOf(landmark);
+    const key = landmark.systemId ? `star:${landmark.systemId}` : `landmark:${place.ref}`;
+    return { key, name, go: () => host.goToLandmark(index) };
+  }
+  if (place.kind === 'star') {
+    const hits = u.catalog.search(place.ref, 1);
+    if (!hits.length) return null;
+    const id = `c${hits[0]}` as const;
+    return { key: `star:${id}`, name, go: () => host.goToStar(id) };
+  }
+  const galaxies = u.galaxies;
+  let index = -1;
+  if (place.ref.startsWith('#')) index = Number(place.ref.slice(1));
+  else {
+    for (let i = 1; i < galaxies.catalogCount; i++) {
+      if (galaxies.rawName(i).includes(place.ref)) { index = i; break; }
+    }
+  }
+  if (!Number.isInteger(index) || index < 0 || index >= galaxies.catalogCount) return null;
+  return { key: `galaxy:${index}`, name, go: () => host.goToGalaxy(index) };
+}
+
+export function accessibleDestinations(host: UIHost): PlaceDestination[] {
+  const destinations = new Map<string, PlaceDestination>();
+  for (const body of host.universe.system('c0').bodies) {
+    destinations.set(`body:${body.id}`, {
+      key: `body:${body.id}`, name: body.name, go: () => host.goToBodyId(body.id),
+    });
+  }
+  for (const group of PLACES) {
+    for (const place of group.items) {
+      const destination = resolvePlace(host, place);
+      if (destination && !destinations.has(destination.key)) destinations.set(destination.key, destination);
+    }
+  }
+  return [...destinations.values()];
+}
+
+export class DestinationQueue {
+  private remaining: string[] = [];
+  private last: string | null = null;
+
+  constructor(private readonly randomIndex: (max: number) => number) {}
+
+  next(destinations: PlaceDestination[]): PlaceDestination | null {
+    const available = new Map(destinations.map((destination) => [destination.key, destination]));
+    this.remaining = this.remaining.filter((key) => available.has(key));
+    if (!this.remaining.length) {
+      this.remaining = [...available.keys()];
+      for (let i = this.remaining.length - 1; i > 0; i--) {
+        const j = this.randomIndex(i + 1);
+        [this.remaining[i], this.remaining[j]] = [this.remaining[j], this.remaining[i]];
+      }
+      if (this.remaining.length > 1 && this.remaining[this.remaining.length - 1] === this.last) {
+        [this.remaining[0], this.remaining[this.remaining.length - 1]] =
+          [this.remaining[this.remaining.length - 1], this.remaining[0]];
+      }
+    }
+    const key = this.remaining.pop();
+    if (key === undefined) return null;
+    this.last = key;
+    return available.get(key)!;
+  }
 }
 
 export const PLACES: PlaceGroup[] = [

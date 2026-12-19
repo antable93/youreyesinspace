@@ -32,6 +32,11 @@ export interface ScreenItem {
   labelShown: boolean;
 }
 
+export interface ScreenPosition {
+  x: number;
+  y: number;
+}
+
 const TYPE_COLORS: Record<string, string> = {
   star: 'rgba(255, 220, 150, 0.95)',
   planet: 'rgba(140, 200, 255, 0.95)',
@@ -86,6 +91,23 @@ export class Overlay {
     this.canvas.height = Math.floor(h * dpr);
     this.canvas.style.width = `${w}px`;
     this.canvas.style.height = `${h}px`;
+  }
+
+  selectionPosition(body: CelestialBody | null, selectedStar: StarSelectionScreen | null, camera: PerspectiveCamera): ScreenPosition | null {
+    let x: number;
+    let y: number;
+    if (body) {
+      const item = this.items.find((candidate) => candidate.body === body);
+      if (!item?.visible) return null;
+      ({ x, y } = item);
+    } else if (selectedStar) {
+      _v.copy(selectedStar.dir).multiplyScalar(1e11).project(camera);
+      if (_v.z <= -1 || _v.z >= 1) return null;
+      x = (_v.x * 0.5 + 0.5) * this.width;
+      y = (-_v.y * 0.5 + 0.5) * this.height;
+    } else return null;
+    return Number.isFinite(x) && Number.isFinite(y) && x >= 0 && x <= this.width && y >= 0 && y <= this.height
+      ? { x, y } : null;
   }
 
   /** Project & draw. Returns screen items for picking. */

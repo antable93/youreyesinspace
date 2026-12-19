@@ -3,7 +3,7 @@ import type { CelestialBody } from '../core/CelestialBody';
 import type { Universe } from '../core/Universe';
 import type { Input } from '../input/Input';
 
-export type CameraMode = 'free' | 'orbit';
+export type CameraMode = 'free' | 'orbit' | 'surface';
 
 /**
  * Orbit pivot that is not a body: a fixed point of the current frame (galaxy centre, nebula, …)
@@ -34,6 +34,15 @@ interface Autopilot {
   gentleStart?: boolean;
   /** Reach long cruise: a small, deterministic viewing drift around the flight aim. */
   cinematicCruise?: boolean;
+}
+
+interface SurfaceLanding {
+  body: CelestialBody;
+  localNormal: Vector3;
+  localTangent: Vector3;
+  altitude: number;
+  yaw: number;
+  pitch: number;
 }
 
 const _v = new Vector3();
@@ -75,6 +84,9 @@ export class CameraController {
    * while dwelling. Any new flight or re-targeting clears it.
    */
   autoOrbit = 0;
+  private landed: SurfaceLanding | null = null;
+  private pendingLanding: SurfaceLanding | null = null;
+  private departing: { body: CelestialBody; frame: Quaternion; surfaceRadius: number; altitude: number; progress: number } | null = null;
   mouseSensitivity = 0.0032;
   invertY = false;
   /**
@@ -95,6 +107,7 @@ export class CameraController {
 
   /** Place camera at an offset from a body and look at it. */
   placeAt(body: CelestialBody, offset: Vector3): void {
+    this.clearSurfaceMode();
     this.position.copy(body.position).add(offset);
     this.lookAt(body.position);
     this.setReference(body);
@@ -106,6 +119,7 @@ export class CameraController {
 
   /** Orbit a fixed point of the current frame (galaxy centre, nebula…) without moving first. */
   orbitPoint(point: Vector3, radius: number, name: string): void {
+    this.clearSurfaceMode();
     this.anchor = { position: point.clone(), radius, name };
     this.target = null;
     this.setReference(null);
@@ -126,6 +140,7 @@ export class CameraController {
 
   /** Fly to a body (autopilot). `durationS` overrides the distance-based flight time. */
   goTo(body: CelestialBody, sunPos: Vector3, durationS?: number): void {
+    this.clearSurfaceMode();
     const r0 = _v.copy(this.position).sub(body.position);
     let dist1 = body.radius * 3.6;
     if (body.data.rings) dist1 = Math.max(dist1, body.data.rings.outer * 2.2);
@@ -198,6 +213,7 @@ export class CameraController {
    * `gentleStart` delays early progress, then rejoins the usual flight at one-quarter duration.
    */
   goToVantage(body: CelestialBody, dir1: Vector3, dist1: number, durationS?: number, up1?: Vector3, gentleStart = false, cinematicCruise = false): void {
+    this.clearSurfaceMode();
     const r0 = _v.copy(this.position).sub(body.position);
     const ratio = Math.max(r0.length(), 1) / dist1;
     const duration = durationS ?? 2.2 + Math.min(4.5, Math.abs(Math.log10(ratio)) * 0.9);
@@ -240,6 +256,7 @@ export class CameraController {
    * away, approaching along `approachDir` (unit, from the point toward the camera's final spot).
    */
   goToPoint(point: Vector3, arriveDist: number, approachDir?: Vector3, anchor?: { radius: number; name: string }): void {
+    this.clearSurfaceMode();
     const r0 = _v.copy(this.position).sub(point);
     const dir1 = approachDir ? approachDir.clone().normalize() : (r0.lengthSq() > 0 ? r0.clone().normalize() : new Vector3(0, 0.3, 1).normalize());
     const ratio = Math.max(r0.length(), 1) / arriveDist;
@@ -256,6 +273,7 @@ export class CameraController {
 
   /** Rotate to look at a body without moving. */
   centerOn(body: CelestialBody): void {
+    this.clearSurfaceMode();
     this.autopilot = {
       kind: 'center', target: body, point: null, t: 0, duration: 0.9,
       r0: new Vector3(), dir1: new Vector3(), dist1: 0, q0: this.quaternion.clone(),
@@ -266,6 +284,7 @@ export class CameraController {
 
   /** Rotate to look along a fixed direction (e.g. toward a distant star) without moving. */
   centerOnDirection(dir: Vector3): void {
+    this.clearSurfaceMode();
     this.autopilot = {
       kind: 'centerDir', target: null, point: null, t: 0, duration: 0.9,
       r0: new Vector3(), dir1: dir.clone().normalize(), dist1: 0, q0: this.quaternion.clone(),
@@ -278,6 +297,7 @@ export class CameraController {
    * per-system state (reference body, target, autopilot).
    */
   shiftFrame(delta: Vector3, newReference: CelestialBody): void {
+    this.clearSurfaceMode();
     this.position.add(delta);
     this.autopilot = null;
     this.autoOrbit = 0;
@@ -290,6 +310,7 @@ export class CameraController {
 
   setMode(mode: CameraMode): void {
     if (mode === 'orbit' && !this.target && !this.anchor) return;
+    if (mode !== 'surface') this.clearSurfaceMode();
     this.mode = mode;
     this.autoOrbit = 0;
     if (mode === 'orbit') {
@@ -304,6 +325,108 @@ export class CameraController {
 
   toggleMode(): void {
     this.setMode(this.mode === 'free' ? 'orbit' : 'free');
+  }
+
+  isLandedOn(body: CelestialBody | null): boolean {
+    return !!body && this.landed?.body === body;
+  }
+
+  goToSurface(body: CelestialBody, durationS = 3.2): void {
+    const worldNormal = _v.copy(this.universe.star.position).sub(body.position);
+    if (worldNormal.lengthSq() < 1e-12) worldNormal.copy(this.position).sub(body.position);
+    if (worldNormal.lengthSq() < 1e-12) worldNormal.set(0.4, 0.3, 0.9);
+    worldNormal.normalize();
+    const inverse = body.rotation.clone().invert();
+    const localNormal = worldNormal.clone().applyQuaternion(inverse).normalize();
+    const localTangent = new Vector3().crossVectors(new Vector3(0, 1, 0), localNormal);
+    if (localTangent.lengthSq() < 1e-8) localTangent.crossVectors(new Vector3(1, 0, 0), localNormal);
+    localTangent.normalize();
+    const surfaceRadius = 1 / Math.sqrt(
+      (localNormal.x ** 2 + localNormal.z ** 2) / body.equatorialRadius ** 2
+      + localNormal.y ** 2 / body.polarRadius ** 2,
+    );
+    const altitude = 0.0017;
+    const worldTangent = localTangent.clone().applyQuaternion(body.rotation);
+    this.goToVantage(body, worldNormal, surfaceRadius + altitude, durationS, worldTangent);
+    this.pendingLanding = { body, localNormal, localTangent, altitude, yaw: 0, pitch: 0 };
+  }
+
+  leaveSurface(): void {
+    const landing = this.landed;
+    if (!landing) return;
+    const { body } = landing;
+    const dir = new Vector3().copy(this.position).sub(body.position).normalize();
+    const up = landing.localTangent.clone().applyQuaternion(body.rotation).applyAxisAngle(dir, landing.yaw);
+    const frame = new Quaternion();
+    this.surfaceFrame(frame);
+    const surfaceRadius = this.position.distanceTo(body.position) - landing.altitude;
+    this.goToVantage(body, dir, body.radius * 2.5, 2.4, up);
+    this.departing = { body, frame, surfaceRadius, altitude: landing.altitude, progress: 0 };
+  }
+
+  get surfaceDeparture(): { body: CelestialBody; progress: number; height: number } | null {
+    if (!this.departing) return null;
+    return {
+      body: this.departing.body,
+      progress: this.autopilot ? Math.min(1, this.autopilot.t / this.autopilot.duration) : this.departing.progress,
+      height: Math.max(0, this.position.distanceTo(this.departing.body.position) - this.departing.surfaceRadius) * 1000,
+    };
+  }
+
+  private clearSurfaceMode(): void {
+    this.landed = null;
+    this.pendingLanding = null;
+    this.departing = null;
+    if (this.mode === 'surface') this.mode = 'free';
+  }
+
+  surfaceFrame(out: Quaternion): boolean {
+    if (this.departing) {
+      out.copy(this.departing.frame);
+      return true;
+    }
+    if (!this.landed) return false;
+    const up = this.landed.localNormal.clone().applyQuaternion(this.landed.body.rotation);
+    const forward = this.landed.localTangent.clone().applyQuaternion(this.landed.body.rotation);
+    const right = new Vector3().crossVectors(forward, up).normalize();
+    _m.makeBasis(right, up, forward.negate());
+    out.setFromRotationMatrix(_m);
+    return true;
+  }
+
+  private finishLanding(body: CelestialBody): void {
+    if (!this.pendingLanding || this.pendingLanding.body !== body) return;
+    this.landed = this.pendingLanding;
+    this.pendingLanding = null;
+    this.target = body;
+    this.anchor = null;
+    this.mode = 'surface';
+    this.autoOrbit = 0;
+    this.setReference(body);
+    this.updateSurfacePose();
+  }
+
+  private updateSurfacePose(): void {
+    if (!this.landed) return;
+    const { body, localNormal, altitude } = this.landed;
+    const normal = _v.copy(localNormal).applyQuaternion(body.rotation).normalize();
+    const surfaceRadius = 1 / Math.sqrt(
+      (localNormal.x ** 2 + localNormal.z ** 2) / body.equatorialRadius ** 2
+      + localNormal.y ** 2 / body.polarRadius ** 2,
+    );
+    this.position.copy(body.position).addScaledVector(normal, surfaceRadius + altitude);
+    this.surfaceOrientation(this.landed, this.quaternion);
+    this.nearest = body;
+    this.altitude = altitude;
+  }
+
+  private surfaceOrientation(landing: SurfaceLanding, out: Quaternion): void {
+    const up = landing.localNormal.clone().applyQuaternion(landing.body.rotation).normalize();
+    const forward = landing.localTangent.clone().applyQuaternion(landing.body.rotation)
+      .normalize().applyAxisAngle(up, landing.yaw);
+    forward.multiplyScalar(Math.cos(landing.pitch)).addScaledVector(up, Math.sin(landing.pitch));
+    _m.lookAt(new Vector3(), forward, up);
+    out.setFromRotationMatrix(_m);
   }
 
   update(dt: number, input: Input, viewportW: number, viewportH: number, fovRad: number): void {
@@ -333,7 +456,11 @@ export class CameraController {
         this.quaternion.copy(ap.q0).slerp(_q, s);
       } else if (ap.kind === 'goto' || ap.kind === 'gotoPoint') {
         const d0 = Math.max(ap.r0.length(), 1e-3);
-        const dist = Math.exp((1 - s) * Math.log(d0) + s * Math.log(ap.dist1));
+        const departure = this.departing?.body === tgt ? this.departing : null;
+        const dist = departure
+          ? departure.surfaceRadius + Math.exp((1 - s) * Math.log(departure.altitude)
+            + s * Math.log(Math.max(departure.altitude, ap.dist1 - departure.surfaceRadius)))
+          : Math.exp((1 - s) * Math.log(d0) + s * Math.log(ap.dist1));
         const from = _v.copy(ap.r0).normalize();
         // slerp direction
         const dot = Math.min(Math.max(from.dot(ap.dir1), -1), 1);
@@ -358,6 +485,10 @@ export class CameraController {
           this.quaternion.multiply(_q2.setFromAxisAngle(Y, yaw));
           this.quaternion.multiply(_q2.setFromAxisAngle(X, pitch));
         }
+        if (this.pendingLanding?.body === tgt) {
+          this.surfaceOrientation(this.pendingLanding, _q2);
+          this.quaternion.slerp(_q2, smoothstep((raw - 0.7) / 0.3));
+        }
       } else {
         _m.lookAt(new Vector3(), _v.copy(tgtPos).sub(this.position), _v2.set(0, 1, 0).applyQuaternion(ap.q0));
         _q.setFromRotationMatrix(_m);
@@ -365,9 +496,14 @@ export class CameraController {
       }
       if (ap.t >= ap.duration || dx !== 0 || dy !== 0 || touching || input.down('KeyW') || input.down('KeyS')) {
         if (ap.kind === 'goto' && tgt) {
-          this.mode = 'orbit';
-          this.setReference(tgt);
-          this.lookAt(tgt.position);
+          if (this.pendingLanding?.body === tgt && ap.t >= ap.duration) {
+            this.finishLanding(tgt);
+          } else {
+            this.pendingLanding = null;
+            this.mode = 'orbit';
+            this.setReference(tgt);
+            if (!this.departing || ap.t >= ap.duration) this.lookAt(tgt.position);
+          }
         } else if (ap.kind === 'gotoPoint' && ap.anchor && ap.point) {
           // settle into orbit around the point so drag / wheel keep working
           this.anchor = { position: ap.point.clone(), radius: ap.anchor.radius, name: ap.anchor.name };
@@ -376,13 +512,27 @@ export class CameraController {
           this.mode = 'orbit';
           this.lookAt(ap.point);
         }
+        if (this.departing && ap.t < ap.duration) this.departing.progress = raw;
+        else this.departing = null;
         this.autopilot = null;
       }
       this.velocity.set(0, 0, 0);
     }
 
+    if (this.departing && !this.autopilot) {
+      this.departing.progress += dt / 0.8;
+      if (this.departing.progress >= 0.42) this.departing = null;
+    }
+
     // 3. Mouse look / orbit
     if (!this.autopilot) {
+      if (this.landed) {
+        this.landed.yaw -= dx * this.mouseSensitivity;
+        this.landed.pitch = Math.max(-1.45, Math.min(1.45, this.landed.pitch - dy * this.mouseSensitivity * ySign));
+        this.updateSurfacePose();
+        this.speed = 0;
+        return;
+      }
       const pivot: { position: Vector3; radius: number } | null = this.target ?? this.anchor;
       if (this.mode === 'orbit' && pivot) {
         const tgt = pivot;
@@ -496,9 +646,15 @@ export class CameraController {
 
     // altitude/nearest for HUD (orbit mode too)
     if (this.mode === 'orbit' || this.autopilot) {
-      const { body, altitude } = this.universe.nearestBody(this.position);
-      this.nearest = body;
-      this.altitude = altitude;
+      const departure = this.surfaceDeparture;
+      if (departure) {
+        this.nearest = departure.body;
+        this.altitude = departure.height / 1000;
+      } else {
+        const { body, altitude } = this.universe.nearestBody(this.position);
+        this.nearest = body;
+        this.altitude = altitude;
+      }
     }
     void viewportW; void viewportH; void fovRad;
   }

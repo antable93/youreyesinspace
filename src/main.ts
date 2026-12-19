@@ -8,6 +8,7 @@ import { CelestialBody } from './core/CelestialBody';
 import { StarCatalog } from './data/StarCatalog';
 import { LightPulse } from './render/TourEffects';
 import { BodyRenderer, type BodyView } from './render/BodyRenderer';
+import { SurfaceScene } from './render/SurfaceScene';
 import { BodyPoints } from './render/BodyPoints';
 import { OrbitLines } from './render/OrbitLines';
 import { StarPoints } from './render/StarPoints';
@@ -77,6 +78,7 @@ class App implements UIHost {
   readonly farSprites: GalaxySprites[];
   readonly clouds = new Map<number, GalaxyCloud>();
   readonly bodies: BodyRenderer;
+  private readonly surfaceScene = new SurfaceScene();
   readonly points: BodyPoints;
   readonly orbits: OrbitLines;
   readonly belts: Belts;
@@ -119,6 +121,8 @@ class App implements UIHost {
   private readonly followOffset = new Vector3();
   private followOffsetValid = false;
   uiVisible = true;
+  private accessibleMode = false;
+  private accessibleCalmMotion = false;
   private wantScreenshot = false;
   private last = performance.now();
   private readonly camPosTmp = new Vector3();
@@ -199,7 +203,7 @@ class App implements UIHost {
       frameSwitch: (m, systemId) => this.onMissionFrameSwitch(m, systemId),
       arrived: (m) => this.onMissionArrived(m),
     });
-    this.tours = new TourPlayer(this);
+    this.tours = new TourPlayer(this, !REACH_MODE);
     this.tours.onEnd = (why) => {
       this.ui.showToast(why === 'finished' ? _('Tur tamamlandı') : _('Tur bitirildi'), 2400);
       // a finished tour hands back to the circling backdrop; an interrupted one leaves the
@@ -215,8 +219,6 @@ class App implements UIHost {
     window.addEventListener('resize', () => this.resizeOverlay());
     window.visualViewport?.addEventListener('resize', () => { this.engine.resize(); this.resizeOverlay(); });
 
-    // Opening view: the planetary system as a slowly circling backdrop until the visitor picks a
-    // destination (and again after a tour has finished)
     if (REACH_MODE && this.panorama?.isPrimaryDisplay === false) {
       this.reach = null;
       this.reachCountdown = null;
@@ -242,7 +244,15 @@ class App implements UIHost {
       this.reach = null;
       this.reachCountdown = null;
       this.reachOdometer = null;
-      this.showBackdrop(false);
+      const earth = this.universe.get('earth');
+      if (!earth) throw new Error('Earth is missing from the Solar System');
+      const sunward = new Vector3().copy(this.universe.star.position).sub(earth.position).normalize();
+      const halfFov = this.settings.fov * DEG / 2;
+      const limitingTan = Math.tan(halfFov) * Math.min(1, this.engine.width / this.engine.height);
+      const distance = earth.radius * Math.max(3.6, 1.65 / limitingTan);
+      const offset = sunward.addScaledVector(earth.pole, 0.18).normalize().multiplyScalar(distance);
+      this.camera.placeAt(earth, offset);
+      this.select(earth);
     }
 
     if (!REACH_MODE) {
@@ -988,6 +998,33 @@ class App implements UIHost {
     document.getElementById('ui')?.classList.toggle('hidden', !this.uiVisible);
   }
 
+  canLandOnSelected(): boolean {
+    return this.selected?.data.appearance.kind === 'terrestrial';
+  }
+
+  isLandedOnSelected(): boolean {
+    return this.camera.isLandedOn(this.selected);
+  }
+
+  landOnSelected(): boolean {
+    const body = this.selected;
+    if (!body || body.data.appearance.kind !== 'terrestrial') return false;
+    if (this.camera.isLandedOn(body)) {
+      this.camera.leaveSurface();
+      this.ui.showToast(_('{name} yüzeyinden kalkılıyor…', { name: body.name }), 2600);
+      return true;
+    }
+    this.camera.goToSurface(body);
+    this.ui.showToast(_('{name} yüzeyine iniliyor…', { name: body.name }), 2600);
+    return true;
+  }
+
+  setAccessibleMode(enabled: boolean, calm: boolean): void {
+    this.accessibleMode = enabled;
+    this.accessibleCalmMotion = calm;
+    if (!enabled) this.camera.autoOrbit = 0;
+  }
+
   /* ---------------- Input ---------------- */
   private onClick(x: number, y: number, dbl: boolean): void {
     // fingers are less precise than a mouse pointer
@@ -1199,6 +1236,9 @@ class App implements UIHost {
     this.missions.update(this.time.jd, this.time.t);
     this.universe.update(this.time.jd, this.time.t);
     this.tours.update(dt);
+    if (this.accessibleMode && !this.tours.active && this.camera.mode === 'orbit' && !this.camera.autopilot && (this.camera.target || this.camera.anchor)) {
+      this.camera.autoOrbit = this.accessibleCalmMotion ? 0.012 : 0.032;
+    }
 
     // Camera
     const eng = this.engine;
@@ -1306,7 +1346,12 @@ class App implements UIHost {
     this.landmarkSprites.update(this.camPc, pxPerRad, this.universe.current.starId, (gi) => this.galaxySprites.apparent(gi).ratio);
     this.nebulaClouds.update(this.camPc, pxPerRad, eng.pixelRatio, this.landmarkSprites.k, this.landmarkSprites.mesh.visible);
     // bottom-left credit: streamed planetary imagery first, otherwise a resolved landmark photograph
-    if (this.bodies.imageryCredit) this.ui.setImageryCredit(this.bodies.imageryCredit);
+    const landedBody = this.camera.mode === 'surface' && this.camera.isLandedOn(this.camera.target)
+      ? this.camera.target : null;
+    const departure = this.camera.surfaceDeparture;
+    const surfaceVisible = !!landedBody || (!!departure && departure.progress < 0.42);
+    if (surfaceVisible) this.ui.setImageryCredit(_('Yüzey görünümü: temsili, prosedürel arazi'), true);
+    else if (this.bodies.imageryCredit) this.ui.setImageryCredit(this.bodies.imageryCredit);
     else {
       this.camForward.set(0, 0, -1).applyQuaternion(this.camera.quaternion);
       const photo = this.landmarkSprites.photoCredit(this.camForward);
@@ -1324,11 +1369,17 @@ class App implements UIHost {
       ov.moonOrbits ?? s.moonOrbits, pxPerRad, (id) => this.bodies.byId.get(id)?.apparentRadiusPx ?? 0, this.selected?.id ?? null);
     const orbitMs = orbitStarted ? performance.now() - orbitStarted : 0;
     this.trajectories.update(camPos, this.time.jd, this.missions.lookup, s.orbits, eng.width * eng.pixelRatio, eng.height * eng.pixelRatio);
-    this.belts.update(this.time.t, sunRel, eng.pixelRatio, s.belts);
+    this.belts.update(this.time.t, sunRel, eng.pixelRatio, this.accessibleMode || s.belts);
 
     // Render
     const renderStarted = this.arrivalTrace ? performance.now() : 0;
-    eng.render();
+    if (landedBody) this.surfaceScene.render(eng.renderer, eng.camera, this.camera, landedBody);
+    else {
+      eng.render();
+      if (departure && departure.progress < 0.42) {
+        this.surfaceScene.renderDeparture(eng.renderer, eng.camera, this.camera, departure.body, departure.progress, departure.height);
+      }
+    }
     const renderMs = renderStarted ? performance.now() - renderStarted : 0;
 
     if (this.wantScreenshot) {
@@ -1382,9 +1433,14 @@ class App implements UIHost {
         pin.alpha = this.pinAlpha;
       }
     }
-    this.overlay.draw(this.bodies.views, eng.camera, this.selected, namedStars, starSel, this.uiVisible, s.galaxies ? this.galaxySprites.named : [], this.blackHoleMarkers(camPos), this.landmarkSprites.named, pin.visible ? pin : null);
+    if (surfaceVisible) this.overlay.draw([], eng.camera, null, [], null, false);
+    else this.overlay.draw(this.bodies.views, eng.camera, this.selected, namedStars, starSel, this.uiVisible && !this.accessibleMode, s.galaxies ? this.galaxySprites.named : [], this.blackHoleMarkers(camPos), this.landmarkSprites.named, pin.visible ? pin : null);
     const selDist = this.selected ? this.bodies.byId.get(this.selected.id)?.distance ?? 0 : 0;
-    if (!REACH_MODE) this.ui.update(now, dt, selDist);
+    if (!REACH_MODE) {
+      const labelBody = this.selected ?? (starSel ? null : this.camera.reference);
+      const selectedPosition = surfaceVisible ? null : this.overlay.selectionPosition(labelBody, starSel, eng.camera);
+      this.ui.update(now, dt, selDist, selectedPosition);
+    }
     if (this.arrivalTrace && this.universe.current.starId === 'c64548') {
       const view = this.bodies.byId.get(star.id);
       const flight = this.camera.autopilot;

@@ -5,7 +5,7 @@
  * `public/tours/<locale>/<tour>/<step>.mp3` with a manifest produced by `scripts/tts-tours.mjs`.
  *
  * A step = one destination + one paragraph. The player starts the flight and the narration
- * together; the next step begins when both the audio and the flight have finished. Cues fire
+ * together; narration waits for the visitor after each sentence. Cues fire
  * at sentence starts (0-based index into the Turkish text) and drive the show: cloud strips,
  * overviews, surface pins, true-scale size comparisons, photo / trivia cards, light pulses…
  */
@@ -71,7 +71,7 @@ export interface TourStep {
   timeRate?: number;
   /** auto-orbit speed around the target (rad/s); default 0.05 */
   orbitRate?: number;
-  /** extra seconds to linger after the narration ends; default 1.5 */
+  /** legacy automatic-advance linger, unused by sentence-paced playback */
   dwell?: number;
   /** timed events during the narration (see TourCue) */
   cues?: TourCue[];

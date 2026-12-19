@@ -1,4 +1,4 @@
-import type { TourCard, TourPlayer, TourState } from '../core/TourPlayer';
+import { tourControlAvailability, type TourCard, type TourPlayer, type TourState } from '../core/TourPlayer';
 import { _ } from '../i18n';
 
 function $<T extends HTMLElement>(id: string): T {
@@ -17,6 +17,8 @@ export class TourPanel {
   private readonly subtitle = $('tour-subtitle');
   private readonly fill = $('tour-progress-fill');
   private readonly pauseBtn = $<HTMLButtonElement>('tour-pause');
+  private readonly nextBtn = $<HTMLButtonElement>('tour-next');
+  private readonly prevBtn = $<HTMLButtonElement>('tour-prev');
   private readonly btn = $<HTMLButtonElement>('btn-tours');
   private readonly card = $('tour-card');
   private readonly cardImg = $<HTMLImageElement>('tour-card-img');
@@ -26,14 +28,19 @@ export class TourPanel {
   private lastCard: TourCard | null = null;
   private cardHideTimer = 0;
 
-  constructor(private readonly player: TourPlayer, private readonly onToggle: (show: boolean) => void) {
+  constructor(
+    private readonly player: TourPlayer,
+    private readonly onToggle: (show: boolean) => void,
+    private readonly onStateChange: (state: TourState) => void = () => {},
+  ) {
     this.build();
     $('tours-close').addEventListener('click', () => this.toggle(false));
     $('tour-prev').addEventListener('click', () => player.prev());
+    $('tour-repeat').addEventListener('click', () => player.repeat());
     $('tour-next').addEventListener('click', () => player.next());
     $('tour-stop').addEventListener('click', () => player.stop());
     this.pauseBtn.addEventListener('click', () => player.togglePause());
-    player.onChange = (s) => this.render(s);
+    player.onChange = (s) => { this.render(s); this.onStateChange(s); };
   }
 
   toggle(show: boolean): void {
@@ -66,15 +73,23 @@ export class TourPanel {
       this.renderCard(null);
       return;
     }
+    const status = s.phase !== 'waiting' ? '' : s.canContinue
+      ? _('Hazır olduğunuzda tura devam edin') : _('Varış bekleniyor');
+    const audioStatus = s.silent ? _('Ses kullanılamıyor; tur altyazıyla devam ediyor') : '';
+    const controls = tourControlAvailability(s);
+    this.pauseBtn.disabled = s.phase === 'waiting';
+    this.nextBtn.disabled = !controls.continue;
+    this.prevBtn.disabled = !controls.previous;
+    if ($('tour-status').textContent !== status) $('tour-status').textContent = status;
+    if ($('tour-audio-status').textContent !== audioStatus) $('tour-audio-status').textContent = audioStatus;
     this.renderCard(s.card);
     if (this.bar.hidden) this.bar.hidden = false;
     if (this.lastStep !== s.stepIndex) {
       this.lastStep = s.stepIndex;
       this.title.textContent = _(s.tour.title);
       this.stepLabel.textContent = `${s.stepIndex + 1} / ${s.tour.steps.length}`;
-      this.bar.classList.toggle('silent', s.silent);
-      this.bar.title = s.silent ? _('Bu dil için ses bulunamadı; tur altyazıyla ilerliyor') : '';
     }
+    this.bar.classList.toggle('silent', s.silent);
     if (this.lastSubtitle !== s.subtitle) {
       this.lastSubtitle = s.subtitle;
       this.subtitle.textContent = s.subtitle;

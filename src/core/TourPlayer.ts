@@ -4,6 +4,7 @@ import type { TimeSystem } from './TimeSystem';
 import { TOURS, type TourCue, type TourDef, type TourStep, type TourTarget } from '../data/tours';
 import { _, currentLocale } from '../i18n';
 import { DAY_S } from './constants';
+import { TourAudioCache, type SentenceTiming, type StepTiming, type TourManifest } from './TourAudioCache';
 
 /** Render settings a tour may force while it plays (undefined = the user's own setting) */
 export interface TourOverrides {
@@ -59,36 +60,34 @@ export interface TourCard {
   source?: string;
 }
 
-/** Per-step timing produced by scripts/tts-tours.mjs */
-interface StepTiming {
-  /** hash of the narrated text — doubles as the cache-buster of the clip */
-  hash?: string;
-  duration: number;
-  sentences: { start: number; end: number; text: string }[];
-}
-interface TourManifest {
-  steps: Record<string, StepTiming>;
-}
-
-export type TourPhase = 'idle' | 'flying' | 'dwell';
+export type TourPhase = 'idle' | 'flying' | 'dwell' | 'waiting';
 
 export interface TourState {
   tour: TourDef | null;
   stepIndex: number;
+  sentenceIndex: number;
   phase: TourPhase;
   paused: boolean;
+  canContinue: boolean;
   /** 0..1 within the current step's narration */
   progress: number;
   subtitle: string;
-  /** true when no audio is available for this locale and English (text-only tour) */
+  /** true when narration is unavailable and the step is running with subtitles only */
   silent: boolean;
   /** corner inset currently shown (photo / trivia), if any */
   card: TourCard | null;
 }
 
+export function tourControlAvailability(state: TourState): { previous: boolean; continue: boolean } {
+  const active = state.tour !== null;
+  return {
+    previous: active && (state.stepIndex > 0 || state.sentenceIndex > 0),
+    continue: active && !state.paused && state.phase === 'waiting' && state.canContinue,
+  };
+}
+
 /** Reading speed used when no audio file exists (characters per second) */
 const SILENT_CPS = 14;
-const DEFAULT_DWELL = 1.5;
 const DEFAULT_ORBIT = 0.05;
 const PIN_ORBIT = 0.008;
 
@@ -112,27 +111,30 @@ function splitSentences(text: string): string[] {
 /**
  * Plays a guided tour: for each step it starts the flight and the narration at the same moment,
  * shows the sentence being spoken as a subtitle, lets the camera drift slowly around the target
- * once it has arrived, and only moves on when the voice has finished *and* the camera is there.
+ * once it has arrived, and waits for Continue after each sentence.
  */
 export class TourPlayer {
-  readonly state: TourState = { tour: null, stepIndex: -1, phase: 'idle', paused: false, progress: 0, subtitle: '', silent: false, card: null };
+  readonly state: TourState = { tour: null, stepIndex: -1, sentenceIndex: -1, phase: 'idle', paused: false, canContinue: false, progress: 0, subtitle: '', silent: false, card: null };
   onChange: ((s: TourState) => void) | null = null;
 
   private readonly audio = new Audio();
+  private readonly audioCache = new TourAudioCache();
+  private cachedAudioObjectUrl: string | null = null;
   private manifest: TourManifest | null = null;
   private audioLocale: string = currentLocale();
   /** resolves once we know which locale has audio for the running tour (and its manifest) */
   private ready: Promise<void> = Promise.resolve();
-  /** seconds since the narration (or its silent stand-in) finished; −1 while still playing */
-  private sinceEnd = -1;
   private elapsed = 0;
   private audioEnded = false;
   private audioFailed = false;
+  private audioPending = false;
+  private audioPlayAttempt = 0;
   private savedRate = 1;
   private savedPaused = false;
   private savedJd = 0;
   private savedAt = 0;
   private token = 0;
+  private manifestToken = 0;
   /** the flight we started for the current step — a different one means the user navigated away */
   private flight: object | null = null;
   /** cues of the current step already fired */
@@ -145,10 +147,16 @@ export class TourPlayer {
   /** set when the player stops itself (user navigated elsewhere / tour finished) */
   onEnd: ((reason: 'finished' | 'interrupted') => void) | null = null;
 
-  constructor(private readonly host: TourHost) {
+  constructor(private readonly host: TourHost, preloadAudio = true) {
+    if (preloadAudio) void this.audioCache.preload(currentLocale(), TOURS);
     this.audio.preload = 'auto';
-    this.audio.addEventListener('ended', () => { this.audioEnded = true; });
-    this.audio.addEventListener('error', () => { this.audioFailed = true; });
+    this.audio.addEventListener('ended', () => {
+      if (this.audio.ended) { this.audioEnded = true; this.update(0); }
+    });
+    this.audio.addEventListener('timeupdate', () => this.update(0));
+    this.audio.addEventListener('error', () => {
+      if (this.active && this.audio.src) this.failAudio('Narration could not be loaded');
+    });
     if (import.meta.env.DEV) (window as unknown as { __tourAudio: HTMLAudioElement }).__tourAudio = this.audio;
   }
 
@@ -185,7 +193,7 @@ export class TourPlayer {
     this.state.silent = false;
     this.state.paused = false;
     this.manifest = null;
-    this.ready = this.resolveAudio(tour);
+    this.ready = this.resolveAudio(tour, ++this.manifestToken);
     this.playStep(0);
   }
 
@@ -196,16 +204,26 @@ export class TourPlayer {
   }
 
   togglePause(): void {
-    if (!this.active) return;
+    if (!this.active || this.state.phase === 'waiting') return;
     this.state.paused = !this.state.paused;
-    if (this.state.paused) this.audio.pause();
-    else if (!this.audioEnded && !this.audioFailed && this.audio.src) void this.audio.play().catch(() => { this.audioFailed = true; });
+    if (this.state.paused) {
+      this.audioPlayAttempt++;
+      this.audio.pause();
+    }
+    else if (!this.audioEnded && !this.audioFailed && this.audio.src && !this.audioPending) {
+      this.playAudio(this.token);
+    }
     this.emit();
   }
 
   next(): void {
     const t = this.state.tour;
-    if (!t) return;
+    const step = this.step;
+    if (!t || !step || this.audioPending || !tourControlAvailability(this.state).continue) return;
+    if (this.state.sentenceIndex + 1 < this.sentences(step).length) {
+      this.playSentence(this.state.sentenceIndex + 1);
+      return;
+    }
     if (this.state.stepIndex + 1 >= t.steps.length) {
       this.stop();
       this.onEnd?.('finished');
@@ -213,10 +231,14 @@ export class TourPlayer {
   }
 
   prev(): void {
-    if (!this.active) return;
-    // restart the current step if we are more than a few seconds in, else go back one
-    const back = this.elapsed > 4 || this.state.stepIndex === 0 ? this.state.stepIndex : this.state.stepIndex - 1;
-    this.playStep(back);
+    if (!this.active || this.audioPending) return;
+    if (this.state.sentenceIndex > 0) this.playSentence(this.state.sentenceIndex - 1);
+    else if (this.state.stepIndex > 0) this.playStep(this.state.stepIndex - 1, true);
+  }
+
+  repeat(): void {
+    if (!this.active || this.audioPending) return;
+    this.playSentence(this.state.sentenceIndex);
   }
 
   /** Call once per frame */
@@ -230,21 +252,32 @@ export class TourPlayer {
       this.onEnd?.('interrupted');
       return;
     }
+    if (this.state.phase === 'waiting') {
+      if (!this.state.canContinue && cam.autopilot === null) {
+        this.state.canContinue = true;
+        this.emit();
+      }
+      return;
+    }
+    if (this.audioPending) {
+      if (this.state.phase === 'flying' && cam.autopilot === null) {
+        this.state.phase = 'dwell';
+        this.emit();
+      }
+      return;
+    }
     this.elapsed += dt;
     const s = this.state;
     const timing = this.timing(step);
     const duration = timing?.duration ?? this.silentDuration(step);
+    const sentence = this.sentences(step)[s.sentenceIndex];
+    if (!sentence) return;
 
     // narration progress & subtitle
     const useAudio = !this.audioFailed && this.audio.src !== '';
     const t = useAudio ? this.audio.currentTime : this.elapsed;
     s.progress = duration > 0 ? Math.min(1, t / duration) : 1;
-    if (timing && timing.sentences.length) {
-      const cur = timing.sentences.find((x) => t >= x.start && t < x.end) ?? (t >= duration ? timing.sentences[timing.sentences.length - 1] : timing.sentences[0]);
-      s.subtitle = cur.text;
-    } else {
-      s.subtitle = _(step.text);
-    }
+    s.subtitle = sentence.text;
 
     // timed cues (surface pins, overviews, cloud toggles…)
     if (step.cues) {
@@ -256,40 +289,47 @@ export class TourPlayer {
           at = this.cueTime(step, cue, timing, duration);
           if (timing) this.cueTimes.set(cue, at);
         }
-        if (t < at) continue;
+        if (Math.min(t, sentence.end - 0.0001) < at) continue;
         this.fired.add(cue);
         this.fire(step, cue, timing, duration);
       }
     }
-    if (s.card && t >= this.cardUntil) { s.card = null; this.cardUntil = Infinity; }
+    if (s.card && Math.min(t, sentence.end - 0.0001) >= this.cardUntil) { s.card = null; this.cardUntil = Infinity; }
 
-    const narrationDone = useAudio ? this.audioEnded : this.elapsed >= duration;
-    if (narrationDone) {
-      this.sinceEnd = this.sinceEnd < 0 ? 0 : this.sinceEnd + dt;
-    }
     const arrived = cam.autopilot === null;
     if (s.phase === 'flying' && arrived) s.phase = 'dwell';
     // a pinned feature should stay put on screen: barely drift while one is shown
     if (arrived) cam.autoOrbit = this.pinned ? PIN_ORBIT : (step.orbitRate ?? DEFAULT_ORBIT);
 
-    if (narrationDone && arrived && this.sinceEnd >= (step.dwell ?? DEFAULT_DWELL)) this.next();
-    else this.emit();
+    if (t >= sentence.end || (useAudio && this.audioEnded)) {
+      s.phase = 'waiting';
+      s.canContinue = s.sentenceIndex < this.sentences(step).length - 1 || arrived;
+      this.audioPlayAttempt++;
+      this.audio.pause();
+      cam.autoOrbit = 0;
+      if (!this.host.time.paused) this.host.time.togglePause();
+    }
+    this.emit();
   }
 
   /* ---------------------------------------------------------------- */
 
-  private playStep(i: number): void {
+  private playStep(i: number, lastSentence = false): void {
     const tour = this.state.tour!;
     const step = tour.steps[i];
     const myToken = ++this.token;
     this.state.stepIndex = i;
+    this.state.sentenceIndex = 0;
     this.state.phase = 'flying';
+    this.state.paused = false;
+    this.state.canContinue = false;
+    this.state.silent = false;
     this.state.progress = 0;
     this.state.subtitle = _(step.text);
     this.elapsed = 0;
-    this.sinceEnd = -1;
     this.audioEnded = false;
     this.audioFailed = false;
+    this.audioPending = true;
     this.fired.clear();
     this.cueTimes.clear();
     this.resetCues();
@@ -298,24 +338,52 @@ export class TourPlayer {
     this.navigate(step.target);
     this.flight = this.host.camera.autopilot;
 
-    // Start the narration right away (same user gesture for the first step) — the manifest is
-    // only needed for subtitles and can arrive later.
+    // Wait for the manifest before starting the narration and its timed cues.
+    this.audioPlayAttempt++;
     this.audio.pause();
-    void this.ready.then(() => {
+    this.audio.removeAttribute('src');
+    this.audio.load();
+    this.releaseCachedAudio();
+    void this.ready.then(async () => {
       if (myToken !== this.token) return;
-      if (this.state.silent) { this.audioFailed = true; return; }
-      this.audio.src = this.audioUrl(this.audioLocale, tour.id, step.id, this.timing(step)?.hash);
-      this.audio.currentTime = 0;
-      void this.audio.play().catch(() => { if (myToken === this.token) this.audioFailed = true; });
+      if (!this.manifest) {
+        this.audioFailed = true;
+        this.state.silent = true;
+      } else {
+        const url = this.audioCache.audioUrl(this.audioLocale, tour.id, step.id, this.timing(step)?.hash);
+        const cachedUrl = await this.audioCache.cachedAudioUrl(url);
+        if (myToken !== this.token) {
+          if (cachedUrl) URL.revokeObjectURL(cachedUrl);
+          return;
+        }
+        this.cachedAudioObjectUrl = cachedUrl;
+        this.audio.src = cachedUrl ?? url;
+        this.audio.currentTime = 0;
+      }
+      this.audioPending = false;
+      const sentences = this.sentences(step);
+      const index = lastSentence ? sentences.length - 1 : 0;
+      if (lastSentence && step.cues) {
+        const timing = this.timing(step);
+        const duration = timing?.duration ?? this.silentDuration(step);
+        for (const cue of step.cues) {
+          if (this.cueTime(step, cue, timing, duration) < sentences[index].start) this.fired.add(cue);
+        }
+      }
+      this.playSentence(index, this.state.paused);
     });
     this.emit();
   }
 
   private teardown(): void {
     this.token++;
+    this.manifestToken++;
+    this.audioPlayAttempt++;
     this.audio.pause();
+    this.audioPending = false;
     this.audio.removeAttribute('src');
     this.audio.load();
+    this.releaseCachedAudio();
     const time = this.host.time;
     time.setRate(this.savedRate);
     if (this.savedPaused) time.togglePause();
@@ -329,7 +397,9 @@ export class TourPlayer {
     this.flight = null;
     this.state.tour = null;
     this.state.stepIndex = -1;
+    this.state.sentenceIndex = -1;
     this.state.phase = 'idle';
+    this.state.canContinue = false;
     this.state.progress = 0;
     this.state.subtitle = '';
     this.state.paused = false;
@@ -339,8 +409,64 @@ export class TourPlayer {
     this.onChange?.(this.state);
   }
 
+  private failAudio(message: string, error?: unknown): void {
+    if (this.audioFailed) return;
+    console.warn(message, error ?? this.audio.error);
+    this.audioFailed = true;
+    this.state.silent = true;
+    this.emit();
+  }
+
+  private playAudio(stepToken: number): void {
+    const attempt = ++this.audioPlayAttempt;
+    void this.audio.play().catch((error: unknown) => {
+      if (stepToken === this.token && attempt === this.audioPlayAttempt && !this.state.paused) {
+        this.failAudio('Narration playback failed', error);
+      }
+    });
+  }
+
   private timing(step: TourStep): StepTiming | null {
     return this.manifest?.steps[step.id] ?? null;
+  }
+
+  private sentences(step: TourStep): SentenceTiming[] {
+    const timing = this.timing(step);
+    if (timing?.sentences.length) return timing.sentences;
+    const texts = splitSentences(_(step.text));
+    if (!texts.length) return [{ start: 0, end: this.silentDuration(step), text: _(step.text) }];
+    const total = texts.reduce((sum, text) => sum + text.length, 0);
+    const duration = this.silentDuration(step);
+    let elapsed = 0;
+    return texts.map((text) => {
+      const start = elapsed;
+      elapsed += duration * text.length / total;
+      return { start, end: elapsed, text };
+    });
+  }
+
+  private playSentence(index: number, keepPaused = false): void {
+    const step = this.step;
+    if (!step) return;
+    const sentence = this.sentences(step)[index];
+    if (!sentence) return;
+    this.state.sentenceIndex = index;
+    this.state.subtitle = sentence.text;
+    this.state.phase = this.host.camera.autopilot ? 'flying' : 'dwell';
+    this.state.paused = keepPaused;
+    this.state.canContinue = false;
+    this.elapsed = sentence.start;
+    const duration = this.timing(step)?.duration ?? this.silentDuration(step);
+    this.state.progress = duration > 0 ? Math.min(1, sentence.start / duration) : 0;
+    this.audioEnded = false;
+    if (!keepPaused && this.host.time.paused) this.host.time.togglePause();
+    this.audioPlayAttempt++;
+    this.audio.pause();
+    if (!this.audioFailed && this.audio.src) {
+      this.audio.currentTime = sentence.start;
+      if (!keepPaused) this.playAudio(this.token);
+    }
+    this.emit();
   }
 
   /**
@@ -455,12 +581,9 @@ export class TourPlayer {
     return Math.max(4, _(step.text).length / SILENT_CPS);
   }
 
-  private audioUrl(locale: string, tourId: string, stepId: string, version?: string): string {
-    return `${import.meta.env.BASE_URL}tours/${locale}/${tourId}/${stepId}.mp3${version ? `?v=${version}` : ''}`;
-  }
-
-  private manifestUrl(locale: string, tourId: string): string {
-    return `${import.meta.env.BASE_URL}tours/${locale}/${tourId}.json`;
+  private releaseCachedAudio(): void {
+    if (this.cachedAudioObjectUrl) URL.revokeObjectURL(this.cachedAudioObjectUrl);
+    this.cachedAudioObjectUrl = null;
   }
 
   /**
@@ -468,20 +591,17 @@ export class TourPlayer {
    * UI language). A locale "has audio" when its manifest exists; the manifest also gives us the
    * sentence timings for the subtitles.
    */
-  private async resolveAudio(tour: TourDef): Promise<void> {
+  private async resolveAudio(tour: TourDef, token: number): Promise<void> {
     const want = currentLocale();
     for (const loc of want === 'en' ? ['en'] : [want, 'en']) {
-      try {
-        const r = await fetch(this.manifestUrl(loc, tour.id));
-        if (!r.ok || !(r.headers.get('content-type') ?? '').includes('json')) continue;
-        const m = (await r.json()) as TourManifest;
-        if (this.state.tour !== tour) return;
-        this.manifest = m;
-        this.audioLocale = loc;
-        return;
-      } catch { /* offline / missing */ }
+      const m = await this.audioCache.manifest(loc, tour.id);
+      if (!m) continue;
+      if (this.state.tour !== tour || this.manifestToken !== token) return;
+      this.manifest = m;
+      this.audioLocale = loc;
+      return;
     }
-    if (this.state.tour === tour) this.state.silent = true;
+    if (this.state.tour === tour && this.manifestToken === token) this.state.silent = true;
   }
 
   private resolvable(t: TourTarget): boolean {

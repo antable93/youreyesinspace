@@ -69,6 +69,7 @@
           <button id="btn-tours" class="text-btn" data-i18n data-i18n-title title="Sesli rehberli turlar: kamera uçar, anlatıcı anlatır">Turlar</button>
           <button id="btn-mission" class="text-btn" data-i18n data-i18n-title title="Görev planlayıcı: gerçek ya da hayali bir araçla rota hesapla, fırlat, canlı izle (U)">Görev</button>
           <button id="btn-roam" class="text-btn" data-i18n data-i18n-title title="Serbest dolaşım: fare ile bak, WASD ile uç (V)">Serbest dolaşım</button>
+          <button id="btn-accessible" class="text-btn" data-i18n data-i18n-title title="Kolay Keşif: büyük düğmeler, Space/Enter taraması ve konuşan etiketler">Kolay Keşif</button>
           <button id="btn-help" class="icon-btn" data-i18n-title title="Yardım (F1)">?</button>
           <button id="btn-settings" class="icon-btn" data-i18n-title title="Ayarlar" aria-label="Settings"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 4h14M1 8h14M1 12h14" /><path d="M10 2.5v3M5 6.5v3M11 10.5v3" /></svg></button>
         </div>
@@ -91,6 +92,7 @@
           <button id="act-goto" data-i18n data-i18n-title title="Nesneye uç (G)">Git</button>
           <button id="act-center" data-i18n data-i18n-title title="Nesneye bak (C)">Ortala</button>
           <button id="act-follow" data-i18n data-i18n-title title="Yörünge/takip modu (F)">Takip</button>
+          <button id="act-land" data-i18n data-i18n-title title="Katı yüzeye in / yüzeyden kalk" hidden>İniş</button>
         </div>
         <dl id="info-body" class="info-grid"></dl>
         <p id="info-desc" class="info-desc"></p>
@@ -157,12 +159,15 @@
           <span id="tour-step" class="tour-step"></span>
         </div>
         <div id="tour-subtitle" class="tour-subtitle"></div>
+        <div id="tour-status" class="tour-status" role="status"></div>
+        <div id="tour-audio-status" class="tour-status" role="status"></div>
         <div class="tour-progress"><div id="tour-progress-fill"></div></div>
         <div class="tour-controls">
           <span class="seg">
-            <button id="tour-prev" data-i18n-title title="Önceki durak">◀&#xFE0E;</button>
+            <button id="tour-prev" data-i18n>Önceki cümle</button>
+            <button id="tour-repeat" data-i18n>Cümleyi tekrarla</button>
             <button id="tour-pause" data-i18n-title title="Duraklat / sürdür">❚❚</button>
-            <button id="tour-next" data-i18n-title title="Sonraki durak">▶&#xFE0E;</button>
+            <button id="tour-next" data-i18n>Tura devam et</button>
           </span>
           <button id="tour-stop" class="tour-stop" data-i18n data-i18n-title title="Turu bitir">Bitir</button>
         </div>
@@ -205,6 +210,115 @@
       </footer>
       <div id="imagery-credit" hidden></div>
       <a id="copyright" href="https://github.com/berkcomba/youreyesinspace" target="_blank" rel="noopener noreferrer" data-i18n>© 2026 BigBrains · Açık kaynak (MIT)</a>
+
+      <section id="accessible-mode" class="accessible-mode" role="dialog" aria-modal="true" aria-labelledby="accessible-title" tabindex="-1" hidden>
+        <div class="accessible-card">
+          <div class="accessible-brand">
+            <img src="/logo-white.png" alt="" aria-hidden="true" />
+            <div>
+              <span class="accessible-eyebrow">YOUR EYES IN SPACE</span>
+              <h1 id="accessible-title" data-i18n>Kolay Keşif</h1>
+            </div>
+          </div>
+          <p class="accessible-intro" data-i18n>Her seferinde yeni bir yere. Acele yok, kaybedecek bir şey yok.</p>
+          <p class="accessible-switch-hint"><kbd>Space</kbd> <span data-i18n>sonraki seçeneğe geç</span> <span aria-hidden="true">·</span> <kbd>Enter</kbd> <span data-i18n>seç</span></p>
+
+          <div id="accessible-menu" class="accessible-list">
+            <button class="accessible-choice tone-green" data-access-choice data-action="continue">
+              <span class="accessible-choice-icon" aria-hidden="true">→</span><span data-i18n>Keşfetmeye Devam Et</span>
+            </button>
+            <button class="accessible-choice tone-teal" data-access-choice data-action="next-place">
+              <span class="accessible-choice-icon" aria-hidden="true">◎</span><span data-i18n>Sonraki Yer</span>
+            </button>
+            <button class="accessible-choice tone-blue" data-access-choice data-action="help">
+              <span class="accessible-choice-icon" aria-hidden="true">?</span><span data-i18n>Nasıl Oynanır</span>
+            </button>
+            <button class="accessible-choice tone-orange" data-access-choice data-action="tours">
+              <span class="accessible-choice-icon" aria-hidden="true">♪</span><span data-i18n>Rehberli Turlar</span>
+            </button>
+            <button class="accessible-choice tone-plum" data-access-choice data-action="access-settings">
+              <span class="accessible-choice-icon" aria-hidden="true">⚙</span><span data-i18n>Erişilebilirlik Ayarları</span>
+            </button>
+            <button class="accessible-choice tone-slate" data-access-choice data-action="exit">
+              <span class="accessible-choice-icon" aria-hidden="true">↩</span><span data-i18n>Standart Görünüme Dön</span>
+            </button>
+          </div>
+
+          <div id="accessible-settings" class="accessible-list" hidden>
+            <button class="accessible-choice tone-teal" data-access-choice data-action="toggle-speech">
+              <span data-i18n>Konuşan Etiketler</span><span class="accessible-value" id="accessible-speech-value"></span>
+            </button>
+            <button class="accessible-choice tone-blue" data-access-choice data-action="toggle-autoscan">
+              <span data-i18n>Otomatik Tarama</span><span class="accessible-value" id="accessible-autoscan-value"></span>
+            </button>
+            <button class="accessible-choice tone-green" data-access-choice data-action="toggle-motion">
+              <span data-i18n>Sakin Hareket</span><span class="accessible-value" id="accessible-motion-value"></span>
+            </button>
+            <button class="accessible-choice tone-plum" data-access-choice data-action="cycle-speed">
+              <span data-i18n>Tarama Hızı</span><span class="accessible-value" id="accessible-speed-value"></span>
+            </button>
+            <button class="accessible-choice tone-slate" data-access-choice data-action="back">
+              <span class="accessible-choice-icon" aria-hidden="true">←</span><span data-i18n>Geri</span>
+            </button>
+          </div>
+          <div id="accessible-tours" class="accessible-list" hidden>
+            <h2 class="accessible-section-title" data-i18n>Rehberli Turlar</h2>
+            <div id="accessible-tours-list" class="accessible-list"></div>
+            <button class="accessible-choice tone-slate" data-access-choice data-action="back">
+              <span class="accessible-choice-icon" aria-hidden="true">←</span><span data-i18n>Geri</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div id="accessible-details" hidden>
+        <div id="accessible-object-label" class="accessible-object-label" hidden>
+          <div id="accessible-detail-title" class="accessible-object-name"></div>
+          <div id="accessible-detail-type" class="accessible-object-type"></div>
+        </div>
+        <section id="accessible-description" class="tour-bar accessible-details-bar" aria-labelledby="accessible-detail-title" tabindex="0" hidden>
+          <div class="tour-head">
+            <button id="accessible-details-close" class="accessible-details-close" data-access-choice data-action="details-back" data-i18n hidden>Kapat</button>
+          </div>
+          <p id="accessible-detail-description" class="tour-subtitle" hidden></p>
+        </section>
+      </div>
+
+      <nav id="accessible-dock" class="accessible-dock" aria-label="Easy Explore controls" hidden>
+        <button class="accessible-dock-button tone-green" data-access-choice data-action="next-place">
+          <span aria-hidden="true">◎</span><span data-i18n>Sonraki Yer</span>
+        </button>
+        <button class="accessible-dock-button tone-teal" data-access-choice data-action="read">
+          <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C9.5 4.5 6 4 3 5v13c3-1 6-.5 9 1.5 3-2 6-2.5 9-1.5V5c-3-1-6-.5-9 1.5Zm0 0v13"/></svg></span><span data-i18n>Daha Fazla Öğren</span>
+        </button>
+        <button id="accessible-land" class="accessible-dock-button tone-orange" data-access-choice data-action="land" hidden>
+          <span aria-hidden="true">↓</span><span id="accessible-land-label" data-i18n>Yüzeye İn</span>
+        </button>
+        <button class="accessible-dock-button tone-blue" data-access-choice data-action="pause">
+          <span aria-hidden="true">Ⅱ</span><span id="accessible-pause-label" data-i18n>Duraklat</span>
+        </button>
+        <button class="accessible-dock-button tone-plum" data-access-choice data-action="menu">
+          <span aria-hidden="true">☰</span><span data-i18n>Menü</span>
+        </button>
+      </nav>
+      <nav id="accessible-tour-dock" class="accessible-dock accessible-tour-dock" aria-label="Guided tour controls" hidden>
+        <button id="accessible-tour-next" class="accessible-dock-button tone-green" data-access-choice data-action="tour-next">
+          <span aria-hidden="true">▶</span><span data-i18n>Tura devam et</span>
+        </button>
+        <button class="accessible-dock-button tone-teal" data-access-choice data-action="tour-repeat">
+          <span aria-hidden="true">↻</span><span data-i18n>Cümleyi tekrarla</span>
+        </button>
+        <button id="accessible-tour-prev" class="accessible-dock-button tone-orange" data-access-choice data-action="tour-prev">
+          <span aria-hidden="true">◀</span><span data-i18n>Önceki cümle</span>
+        </button>
+        <button id="accessible-tour-pause" class="accessible-dock-button tone-blue" data-access-choice data-action="tour-pause">
+          <span aria-hidden="true">Ⅱ</span><span id="accessible-tour-pause-label" data-i18n>Duraklat</span>
+        </button>
+        <button class="accessible-dock-button tone-plum" data-access-choice data-action="tour-stop">
+          <span aria-hidden="true">✕</span><span data-i18n>Turu bitir</span>
+        </button>
+      </nav>
+      <div id="accessible-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
       <!-- Help -->
       <div id="help" class="modal" hidden>

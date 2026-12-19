@@ -20,7 +20,9 @@ import type { Settings } from './Settings';
 import {
   fmtDeg, fmtDistance, fmtSolarMass, fmtDuration, fmtLightYears, fmtMass, fmtRadius, fmtSci, fmtSpeed, fmtTemp, TYPE_LABELS, typeLabel,
 } from './format';
-import { PLACES } from './places';
+import { PLACES, resolvePlace } from './places';
+import { AccessibleExplorer } from './AccessibleExplorer';
+import type { ScreenPosition } from '../render/Overlay';
 
 /** body types that act as the light source / primary of a system */
 function isPrimaryType(t: string): boolean {
@@ -71,6 +73,10 @@ export interface UIHost extends MissionPanelHost {
   applySettings(): void;
   screenshot(): void;
   toggleUI(): void;
+  canLandOnSelected(): boolean;
+  isLandedOnSelected(): boolean;
+  landOnSelected(): boolean;
+  setAccessibleMode(enabled: boolean, calm: boolean): void;
 }
 
 function $<T extends HTMLElement>(id: string): T {
@@ -135,6 +141,7 @@ export class UI {
   private readonly searchInput = $<HTMLInputElement>('search-input');
   private readonly searchResults = $<HTMLUListElement>('search-results');
   private readonly followBtn = $<HTMLButtonElement>('act-follow');
+  private readonly landBtn = $<HTMLButtonElement>('act-land');
   private readonly brandSub = $('brand-sub');
   private readonly pauseBtn = $<HTMLButtonElement>('t-pause');
   private readonly roamBtn = $<HTMLButtonElement>('btn-roam');
@@ -143,11 +150,13 @@ export class UI {
   readonly missionPanel: MissionPanel;
   readonly tourPanel: TourPanel;
   private lastInfoUpdate = 0;
+  private lastInfoSelection: CelestialBody | string | null | undefined;
   private toastTimer = 0;
   private searchIndex = -1;
   private fpsAcc = 0;
   private fpsCount = 0;
   private fps = 0;
+  private accessible: AccessibleExplorer | null = null;
 
   constructor(private readonly host: UIHost, private readonly interactive = true) {
     this.bindTime();
@@ -162,8 +171,15 @@ export class UI {
     $('btn-settings').addEventListener('click', () => this.toggleSettings());
     this.missionPanel = new MissionPanel(host);
     $('btn-mission').addEventListener('click', () => this.toggleMission());
-    this.tourPanel = new TourPanel(host.tours, (show) => { if (show) { this.toggleSettings(false); this.missionPanel.toggle(false); } });
+    this.tourPanel = new TourPanel(host.tours, (show) => { if (show) { this.toggleSettings(false); this.missionPanel.toggle(false); } },
+      (state) => this.accessible?.syncTour(state));
     $('btn-tours').addEventListener('click', () => this.toggleTours());
+    if (interactive) {
+      this.accessible = new AccessibleExplorer(host, {
+        openHelp: () => this.toggleHelp(true),
+        onModeChange: (enabled) => $('btn-accessible').setAttribute('aria-pressed', String(enabled)),
+      });
+    }
     // phones: the info sheet starts folded (name + actions) so the view stays visible
     if (window.matchMedia('(max-width: 700px)').matches) this.info.classList.add('collapsed');
     $('info-expand').addEventListener('click', () => this.info.classList.toggle('collapsed'));
@@ -207,47 +223,29 @@ export class UI {
       else if (h.selectedLandmark !== null) h.centerLandmark(h.selectedLandmark);
     });
     this.followBtn.addEventListener('click', () => h.toggleFollow());
+    this.landBtn.addEventListener('click', () => h.landOnSelected());
   }
 
   /* ---------------- "Görmeye değecek yerler" ---------------- */
   private buildPlaces(): void {
     const h = this.host;
-    const u = h.universe;
     const menu = this.placesMenu;
     menu.innerHTML = '';
-    const resolveGalaxy = (ref: string): number | null => {
-      if (ref.startsWith('#')) return parseInt(ref.slice(1), 10);
-      const g = u.galaxies;
-      for (let i = 1; i < g.catalogCount; i++) if (g.rawName(i).includes(ref)) return i;
-      return null;
-    };
     for (const group of PLACES) {
       const head = document.createElement('div');
       head.className = 'dropdown-group';
       head.textContent = _(group.title);
       menu.appendChild(head);
       for (const p of group.items) {
-        // skip destinations this build cannot resolve
-        if (p.kind === 'galaxy' && resolveGalaxy(p.ref) === null) continue;
-        if (p.kind === 'star' && u.catalog.search(p.ref, 1).length === 0) continue;
-        if (p.kind === 'blackhole' && !u.blackHole(p.ref)) continue;
-        if (p.kind === 'landmark' && !u.landmark(p.ref)) continue;
+        const destination = resolvePlace(h, p);
+        if (!destination) continue;
         const item = document.createElement('div');
         item.className = 'dropdown-item';
         item.setAttribute('role', 'option');
         item.innerHTML = `<span>${_(p.label)}</span>${p.note ? `<span class="n">${_(p.note)}</span>` : ''}`;
         item.addEventListener('click', () => {
           this.togglePlaces(false);
-          if (p.kind === 'body') h.goToBodyId(p.ref);
-          else if (p.kind === 'blackhole') h.goToBlackHole(p.ref);
-          else if (p.kind === 'landmark') h.goToLandmark(u.landmarks.indexOf(u.landmark(p.ref)!));
-          else if (p.kind === 'star') {
-            const hits = u.catalog.search(p.ref, 1);
-            if (hits.length) h.goToStar(`c${hits[0]}`);
-          } else {
-            const gi = resolveGalaxy(p.ref);
-            if (gi !== null) h.goToGalaxy(gi);
-          }
+          destination.go();
         });
         menu.appendChild(item);
       }
@@ -508,7 +506,7 @@ export class UI {
   }
 
   /* ---------------- Per-frame ---------------- */
-  update(now: number, dt: number, camDistanceToSelected: number): void {
+  update(now: number, dt: number, camDistanceToSelected: number, selectedPosition: ScreenPosition | null): void {
     const { time, camera, selected } = this.host;
     this.fpsAcc += dt;
     this.fpsCount++;
@@ -523,7 +521,7 @@ export class UI {
     this.pauseBtn.textContent = time.paused ? '▶\uFE0E' : '❚❚';
     this.pauseBtn.classList.toggle('active', time.paused);
 
-    $('nav-mode').textContent = camera.autopilot ? _('Otopilot') : camera.mode === 'orbit' ? _('Takip / Yörünge') : this.host.freeRoam ? _('Serbest dolaşım') : _('Serbest uçuş');
+    $('nav-mode').textContent = camera.autopilot ? _('Otopilot') : camera.mode === 'surface' ? _('Yüzey') : camera.mode === 'orbit' ? _('Takip / Yörünge') : this.host.freeRoam ? _('Serbest dolaşım') : _('Serbest uçuş');
     this.roamBtn.classList.toggle('active', this.host.freeRoam);
     $('nav-ref').textContent = camera.reference?.name ?? camera.anchor?.name ?? '—';
     $('nav-speed').textContent = camera.mode === 'free' ? `${fmtSpeed(camera.speed)}  (×${camera.speedMultiplier.toPrecision(2)})` : '—';
@@ -534,6 +532,15 @@ export class UI {
     const pointSel = this.host.selectedGalaxy !== null || this.host.selectedLandmark !== null;
     this.followBtn.classList.toggle('active', camera.mode === 'orbit' && (selected ? camera.target === selected : pointSel && camera.anchor !== null));
     this.followBtn.disabled = !selected && !pointSel;
+    this.landBtn.hidden = !selected || !this.host.canLandOnSelected();
+    this.landBtn.classList.toggle('active', !!selected && this.host.isLandedOnSelected());
+    this.landBtn.textContent = this.host.isLandedOnSelected() ? _('Yüzeyden Kalk') : _('Yüzeye İn');
+    const dockLand = document.getElementById('accessible-land');
+    const dockLandLabel = document.getElementById('accessible-land-label');
+    if (dockLand && dockLandLabel) {
+      dockLand.hidden = !selected || !this.host.canLandOnSelected();
+      dockLandLabel.textContent = this.host.isLandedOnSelected() ? _('Yüzeyden Kalk') : _('Yüzeye İn');
+    }
 
     const u = this.host.universe;
     const sys = u.current;
@@ -544,6 +551,13 @@ export class UI {
     const label = gal === null ? `${scaleLabel} · ${sysLabel}` : gal === 0 ? sysLabel : `${u.galaxies.name(gal)} · ${sysLabel}`;
     if (this.brandSub.textContent !== label) this.brandSub.textContent = label;
 
+    const infoSelection = selected ?? (this.host.selectedStar !== null ? `star:${this.host.selectedStar}`
+      : this.host.selectedGalaxy !== null ? `galaxy:${this.host.selectedGalaxy}`
+      : this.host.selectedLandmark !== null ? `landmark:${this.host.selectedLandmark}` : null);
+    if (this.lastInfoSelection !== infoSelection) {
+      this.lastInfoSelection = infoSelection;
+      this.lastInfoUpdate = -Infinity;
+    }
     if (selected) {
       this.info.hidden = false;
       if (now - this.lastInfoUpdate > 120) {
@@ -571,6 +585,8 @@ export class UI {
     } else {
       this.info.hidden = true;
     }
+    this.accessible?.syncSelection();
+    this.accessible?.positionObjectLabel(selectedPosition);
   }
 
   private renderGalaxyInfo(i: number): void {
@@ -706,7 +722,9 @@ export class UI {
       return;
     }
     rows.push(['Kameraya uzaklık', fmtDistance(camDist)]);
-    rows.push(['Yüzeye uzaklık', fmtDistance(Math.max(0, camDist - b.radius))]);
+    const departure = this.host.camera.surfaceDeparture;
+    rows.push(['Yüzeye uzaklık', fmtDistance(departure?.body === b ? departure.height / 1000
+      : this.host.camera.isLandedOn(b) ? this.host.camera.altitude : Math.max(0, camDist - b.radius))]);
     rows.push('sep');
     rows.push(['Ortalama yarıçap', fmtRadius(b.radius, b.data.type !== 'star')]);
     if (b.data.flattening) rows.push(['Basıklık', fixed(b.data.flattening, 4)]);

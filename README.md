@@ -37,12 +37,26 @@ Vite · TypeScript · Three.js. UI in English, Turkish, German, Spanish and Fren
 - **Guided tours** — ten narrated lessons (Solar System, Mars and its rovers, Jupiter's moons, Saturn,
   spacecraft, the life of stars, black holes, pulsars, neighbouring stars, galaxies). Each stop flies the
   camera to the object while a synthetic voice (xAI TTS, voice "altair") explains it; subtitles follow the
-  per-sentence timestamps, the camera drifts slowly around the target once it has arrived and the next
-  stop starts only when both the narration and the flight are done. Audio exists for all five languages;
-  if a locale lacks it, English audio plays with localized subtitles.
+  per-sentence timestamps. Each sentence pauses the narration and simulation until Continue Tour;
+  Repeat replays the current sentence; Previous can return to the preceding stop. Pause resumes the
+  current sentence without advancing. Audio exists for all five languages;
+  if a locale lacks it, English audio plays with localized subtitles. The explorer downloads and
+  caches the selected language's recordings in the background (about 20–22 MiB) for use if the
+  server becomes unavailable. Recordings must finish downloading first; browser storage may be
+  unavailable or cleared, and playback can still fail due to browser or device audio restrictions.
+  This cache does not make the rest of the app available offline.
 - **Camera** — free flight, orbit, follow, autopilot, pointer-locked roaming; floating origin plus a
   logarithmic depth buffer (from 1 m to 10¹³ km).
 - **UI** — search, info panel, time controls, a "Places worth seeing" menu, settings, `F1` help.
+  Easy Explore adds large controls, Space/Enter scanning, spoken labels, auto-scan, calm rotating
+  views, random non-repeating Solar System and Places destinations, large tour choices and dedicated
+  tour controls, a clean view without object markers or names, visible asteroid and Kuiper belts,
+  automatic names and types centered on visible objects, non-modal descriptions through Learn More, and surface
+  landings for solid bodies. Destination order reshuffles after every available destination is visited.
+  These display overrides leave Standard View settings unchanged.
+  The interactive explorer opens at Earth; Reach resumes its own saved journey.
+  Surface landings show an offline, illustrative procedural landscape, not actual terrain or imagery;
+  takeoff rises from that landscape and blends into the orbital view.
 - **Mobile** — touch controls (one finger look/orbit, two fingers zoom/fly and pan, tap / double tap),
   phone layout (bottom-sheet panels, safe areas), automatic lower render scale on mobile.
 - **Multilingual** — English, Turkish, German, Spanish, French. UI, info panels, the mission planner and
