@@ -23,10 +23,18 @@ const bundle = await rolldown({
 const output = await bundle.generate({ format: 'cjs' });
 const module = { exports: {} };
 new Function('require', 'module', 'exports', output.output[0].code)(
-  (id) => id === 'three' ? THREE : { _: (text) => text, fixed: String, localeTag: () => 'en' },
+  (id) => id === 'three' ? THREE : { _: (text) => text, fixed: String, localeTag: () => 'en', currentLocale: () => 'en' },
   module, module.exports,
 );
 const { Universe, StarCatalog, PLACES, resolvePlace, accessibleDestinations, DestinationQueue, AccessibleExplorer, Overlay } = module.exports;
+const originalStorage = globalThis.localStorage;
+globalThis.localStorage = { getItem: () => JSON.stringify({ enabled: false, speech: false, calmMotion: false, scanSpeed: 2 }) };
+const preferences = Object.create(AccessibleExplorer.prototype).load();
+assert.equal(preferences.enabled, true, 'Easy Explore starts even when an older preference disabled it');
+assert.equal(preferences.speech, false, 'startup preserves saved speech preferences');
+assert.equal(preferences.calmMotion, false, 'startup preserves saved motion preferences');
+assert.equal(preferences.scanSpeed, 2, 'startup preserves saved scan speed');
+globalThis.localStorage = originalStorage;
 const bin = readFileSync('public/data/stars.bin');
 const catalog = new StarCatalog(bin.buffer.slice(bin.byteOffset, bin.byteOffset + bin.byteLength),
   JSON.parse(readFileSync('public/data/star-names.json', 'utf8')));
@@ -42,7 +50,12 @@ assert.equal(keys.size, destinations.length, 'duplicate destination identities a
 for (const body of universe.system('c0').bodies) assert.ok(keys.has(`body:${body.id}`), body.id);
 for (const place of PLACES.flatMap((group) => group.items)) {
   const resolved = resolvePlace(host, place);
-  if (resolved) assert.ok(keys.has(resolved.key), `missing ${place.label}`);
+  if (!resolved) continue;
+  if (place.kind === 'landmark' && universe.landmark(place.ref)?.def.kind === 'pulsar') {
+    assert.ok(!keys.has(resolved.key), `pulsar destination included: ${place.label}`);
+  } else {
+    assert.ok(keys.has(resolved.key), `missing ${place.label}`);
+  }
 }
 for (const prefix of ['body:', 'star:', 'galaxy:', 'blackhole:', 'landmark:']) {
   assert.ok([...keys].some((key) => key.startsWith(prefix)), `includes ${prefix}`);
@@ -83,6 +96,68 @@ assert.deepEqual(actions, ['stop tour', 'travel', 'continue'], 'manual travel st
 
 const originalDocument = globalThis.document;
 const originalWindow = globalThis.window;
+const screens = Object.create(AccessibleExplorer.prototype);
+screens.intro = {};
+screens.menu = {};
+screens.tours = {};
+screens.refreshSettings = () => {};
+screens.refreshChoices = () => {};
+let screenFocuses = 0;
+screens.focusFirstChoice = () => { screenFocuses++; };
+screens.showScreen('tours');
+assert.equal(screens.intro.hidden, true, 'the introduction is hidden in guided tours');
+screens.showScreen('menu');
+assert.equal(screens.intro.hidden, false, 'the introduction returns on the main menu');
+assert.equal(screenFocuses, 2, 'switching screens focuses their first choice');
+const toursView = Object.create(AccessibleExplorer.prototype);
+const availableTours = Array.from({ length: 9 }, (_, i) => ({ id: `tour-${i + 1}`, title: `Tour ${i + 1}` }));
+availableTours.splice(2, 0, { id: 'pulsars', title: 'Pulsars' });
+let startedTour;
+toursView.host = { tours: { available: () => availableTours, start: (id) => { startedTour = id; } } };
+toursView.toursList = {
+  children: [],
+  replaceChildren() { this.children = []; },
+  appendChild(child) { this.children.push(child); },
+};
+toursView.toursTitle = { textContent: '', scrollIntoView() {} };
+toursView.toursNextPage = {};
+toursView.toursPrevPage = {};
+toursView.mode = { focus() {} };
+toursView.showScreen = () => {};
+toursView.refreshChoices = () => {};
+let pageFocuses = 0;
+toursView.focusFirstChoice = () => { pageFocuses++; };
+toursView.announce = () => {};
+toursView.cancelSpeech = () => {};
+toursView.continueExploring = () => {};
+globalThis.document = {
+  createElement: () => ({
+    dataset: {}, children: [], setAttribute() {}, addEventListener(_type, callback) { this.click = callback; },
+    append(...children) { this.children.push(...children); },
+  }),
+};
+toursView.openTours();
+const tourLabels = () => toursView.toursList.children.map((button) => button.children[1].textContent);
+assert.deepEqual(tourLabels(), ['Tour 1', 'Tour 2', 'Tour 3', 'Tour 4', 'Tour 5']);
+assert.equal(toursView.toursNextPage.hidden, false);
+assert.equal(toursView.toursPrevPage.hidden, true);
+toursView.changeToursPage(1);
+assert.deepEqual(tourLabels(), ['Tour 6', 'Tour 7', 'Tour 8', 'Tour 9']);
+assert.equal(pageFocuses, 1, 'changing tour pages focuses the first choice');
+assert.equal(toursView.toursNextPage.hidden, true);
+assert.equal(toursView.toursPrevPage.hidden, false);
+toursView.toursList.children[0].click();
+assert.equal(startedTour, 'tour-6', 'a tour on the second page starts its original destination');
+toursView.changeToursPage(0);
+assert.equal(tourLabels()[0], 'Tour 1', 'previous page restores the original order');
+toursView.changeToursPage(1);
+toursView.openTours();
+assert.equal(tourLabels()[0], 'Tour 1', 'reopening tours starts on the first page');
+availableTours.splice(1);
+toursView.openTours();
+assert.deepEqual(tourLabels(), ['Tour 1'], 'a single tour does not create an empty second page');
+assert.equal(toursView.toursNextPage.hidden, true);
+assert.equal(toursView.toursPrevPage.hidden, true);
 const detailsNodes = {
   info: { hidden: false },
   'info-name': { textContent: 'Mars' },
@@ -159,6 +234,109 @@ assert.equal(announcement, 'Bu nesne için açıklama bulunmuyor', 'missing desc
 details.host.tours.active = true;
 details.syncSelection();
 assert.equal(details.details.hidden, true, 'guided tours do not show or announce the object caption');
+
+const scanning = Object.create(AccessibleExplorer.prototype);
+const scanContexts = [];
+const scanOptions = [];
+const scanSpeechSuppressed = [];
+let resets = 0;
+scanning.scanner = { sync(context, options) {
+  scanContexts.push(context);
+  scanOptions.push(options);
+  scanSpeechSuppressed.push(scanning.suppressScanSpeech);
+} };
+scanning.shared = { NarbeScanManager: { resetInputState() { resets++; } } };
+scanning.preferences = { enabled: true };
+scanning.mode = { hidden: false };
+scanning.tours = { hidden: true };
+scanning.host = { tours: { active: false } };
+scanning.scanStatus = {};
+scanning.choiceIds = new WeakMap();
+scanning.nextChoiceId = 0;
+scanning.clearHighlight = () => {};
+const firstChoice = { getAttribute: () => null, textContent: 'First' };
+const secondChoice = { getAttribute: () => null, textContent: 'Second' };
+scanning.choices = [firstChoice, secondChoice];
+scanning.syncSharedChoices();
+const [firstId, secondId] = scanContexts.at(-1).items.map((item) => item.id);
+const firstLabel = scanContexts.at(-1).items[0].label;
+assert.equal(firstLabel(), 'First');
+firstChoice.textContent = 'First On';
+assert.equal(firstLabel(), 'First On', 'shared scanner reads updated setting values without resetting selection');
+scanning.choiceIndex = 0;
+scanning.syncSharedChoices(true);
+assert.equal(scanOptions.at(-1).restoreId, firstId, 'shared scanner restores the current startup choice');
+assert.equal(scanSpeechSuppressed.at(-1), true, 'restoring the choice does not interrupt the welcome');
+scanning.choices = [secondChoice, firstChoice];
+scanning.syncSharedChoices();
+assert.deepEqual(scanContexts.at(-1).items.map((item) => item.id), [secondId, firstId],
+  'shared scan identities stay attached to buttons when the choices change');
+scanning.preferences.enabled = false;
+scanning.syncSharedChoices();
+assert.equal(scanContexts.at(-1), null, 'disabling Easy Explore suspends the shared scanner');
+assert.equal(resets, 1, 'disabling clears the shared input guard');
+
+const focusing = Object.create(AccessibleExplorer.prototype);
+const focusActions = [];
+const focusButton = { focus: () => focusActions.push('focus') };
+focusing.choices = [focusButton];
+focusing.choiceIds = new WeakMap([[focusButton, 'first']]);
+focusing.highlight = (index, announce) => focusActions.push(`highlight:${index}:${announce}`);
+focusing.scanner = { align(id) { focusActions.push(`align:${id}:${focusing.suppressScanSpeech}`); } };
+focusing.focusFirstChoice();
+assert.deepEqual(focusActions, ['highlight:0:false', 'align:first:true', 'focus'],
+  'first choice receives focus and scanner selection without interrupting narration');
+assert.equal(focusing.suppressScanSpeech, false);
+
+const opening = Object.create(AccessibleExplorer.prototype);
+const openingActions = [];
+opening.preferences = { enabled: true };
+opening.details = { hidden: true };
+opening.mode = { hidden: true };
+opening.dock = { hidden: false };
+opening.tourDock = { hidden: false };
+opening.choices = [{ focus: () => openingActions.push('focus') }];
+opening.stopAutoScan = () => {};
+opening.showScreen = (screen) => { openingActions.push(screen); openingActions.push('focus'); };
+opening.welcome = () => openingActions.push('welcome');
+opening.openMenu(true);
+assert.deepEqual(openingActions, ['menu', 'focus', 'welcome'],
+  'initial menu focuses its first choice before welcoming the user');
+
+const welcomeView = Object.create(AccessibleExplorer.prototype);
+const welcomeActions = [];
+let finishWelcome;
+const welcomeTicket = { finished: new Promise((resolve) => { finishWelcome = resolve; }), cancel() {} };
+let welcomeKey;
+welcomeView.announce = (text, track) => { welcomeKey = text; assert.equal(track, true); return welcomeTicket; };
+welcomeView.stopAutoScan = () => welcomeActions.push('stop');
+welcomeView.startAutoScan = () => welcomeActions.push('resume');
+welcomeView.scanner = { setInputHeld: (held) => welcomeActions.push(held) };
+welcomeView.welcome();
+assert.deepEqual(welcomeActions, ['stop', true], 'auto scan waits for the welcome');
+const english = JSON.parse(readFileSync('src/i18n/locales/en/ui.json', 'utf8'));
+assert.equal(english[welcomeKey], 'Welcome to an accessible version of your eyes in space by No returns! Explore somewhere new every time! With no rush and nothing to lose. Press space to move to the next choice. Press enter to select, and to start exploring now.');
+finishWelcome({ reason: 'end', started: true });
+await Promise.resolve();
+assert.deepEqual(welcomeActions, ['stop', true, false, 'resume'], 'auto scan resumes after the welcome');
+
+const originalSpeech = globalThis.speechSynthesis;
+const originalUtterance = globalThis.SpeechSynthesisUtterance;
+let spoken;
+globalThis.SpeechSynthesisUtterance = class { constructor(text) { this.text = text; } };
+globalThis.speechSynthesis = { cancel() {}, speak(utterance) { spoken = utterance; } };
+globalThis.window = { speechSynthesis: globalThis.speechSynthesis, setTimeout, clearTimeout };
+const speechView = Object.create(AccessibleExplorer.prototype);
+speechView.live = { textContent: '' };
+speechView.preferences = { speech: true, autoScan: false };
+speechView.shared = null;
+const nativeTicket = speechView.announce(english[welcomeKey], true);
+assert.equal(spoken.text, english[welcomeKey], 'welcome is sent to browser speech synthesis');
+spoken.onstart();
+spoken.onend();
+assert.deepEqual(await nativeTicket.finished, { reason: 'end', started: true });
+globalThis.speechSynthesis = originalSpeech;
+globalThis.SpeechSynthesisUtterance = originalUtterance;
 globalThis.document = originalDocument;
 globalThis.window = originalWindow;
 console.log(`PASS ${destinations.length} unique destinations, navigation routes and no-repeat cycles`);

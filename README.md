@@ -47,13 +47,24 @@ Vite · TypeScript · Three.js. UI in English, Turkish, German, Spanish and Fren
   This cache does not make the rest of the app available offline.
 - **Camera** — free flight, orbit, follow, autopilot, pointer-locked roaming; floating origin plus a
   logarithmic depth buffer (from 1 m to 10¹³ km).
-- **UI** — search, info panel, time controls, a "Places worth seeing" menu, settings, `F1` help.
-  Easy Explore adds large controls, Space/Enter scanning, spoken labels, auto-scan, calm rotating
+- **UI** — the interactive explorer opens in the Easy Explore menu with large controls,
+  Space/Enter scanning, spoken labels, auto-scan, calm rotating
   views, random non-repeating Solar System and Places destinations, large tour choices and dedicated
   tour controls, a clean view without object markers or names, visible asteroid and Kuiper belts,
   automatic names and types centered on visible objects, non-modal descriptions through Learn More, and surface
   landings for solid bodies. Destination order reshuffles after every available destination is visited.
-  These display overrides leave Standard View settings unchanged.
+  Pulsars are excluded from Easy Explore's random destinations and guided-tour choices.
+  Guided tours are split across two pages, with switch-accessible page controls; the first choice
+  is focused and selected when a menu or tour page opens.
+  Speech, auto-scan, motion, and scan-speed controls are available directly on the main menu.
+  The Next Place control remains available while exploring. Easy Explore loads Narbehouse's
+  shared scanning and voice resources on startup.
+  The opening menu selects Start Exploring and announces a welcome when spoken labels are enabled;
+  browser autoplay restrictions can prevent speech until interaction.
+  Their shared settings control scanning and speech, and their voice manager selects English
+  voices; scan cycles include a blank position and Space can pause automatic scanning.
+  If the resources cannot load, the built-in controls remain available and an error is logged.
+  The remote scripts can change independently and require a network connection.
   The interactive explorer opens at Earth; Reach resumes its own saved journey.
   Surface landings show an offline, illustrative procedural landscape, not actual terrain or imagery;
   takeoff rises from that landscape and blends into the orbital view.
@@ -61,7 +72,7 @@ Vite · TypeScript · Three.js. UI in English, Turkish, German, Spanish and Fren
   phone layout (bottom-sheet panels, safe areas), automatic lower render scale on mobile.
 - **Multilingual** — English, Turkish, German, Spanish, French. UI, info panels, the mission planner and
   all body/landmark descriptions are translated; the language is detected from the browser and can be
-  changed in settings or with a URL parameter such as `?lang=de`.
+  selected with a URL parameter such as `?lang=de`.
 
 ## Development
 

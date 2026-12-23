@@ -4,11 +4,7 @@ import type { UIHost } from './UI';
 import { tourControlAvailability, type TourState } from '../core/TourPlayer';
 import { typeLabel } from './format';
 import type { ScreenPosition } from '../render/Overlay';
-
-interface AccessibleActions {
-  openHelp(): void;
-  onModeChange(enabled: boolean): void;
-}
+import { loadSharedAccessibility, type Choice, type ScanAdapter, type SharedGlobals, type SpeechTicket } from './SharedAccessibility';
 
 interface AccessiblePreferences {
   enabled: boolean;
@@ -29,10 +25,13 @@ function required<T extends HTMLElement>(id: string): T {
 
 export class AccessibleExplorer {
   private readonly mode = required<HTMLElement>('accessible-mode');
+  private readonly intro = required<HTMLElement>('accessible-intro');
   private readonly menu = required<HTMLElement>('accessible-menu');
-  private readonly settings = required<HTMLElement>('accessible-settings');
   private readonly tours = required<HTMLElement>('accessible-tours');
   private readonly toursList = required<HTMLElement>('accessible-tours-list');
+  private readonly toursTitle = required<HTMLElement>('accessible-tours-title');
+  private readonly toursNextPage = required<HTMLButtonElement>('accessible-tours-next-page');
+  private readonly toursPrevPage = required<HTMLButtonElement>('accessible-tours-prev-page');
   private readonly details = required<HTMLElement>('accessible-details');
   private readonly objectLabel = required<HTMLElement>('accessible-object-label');
   private readonly descriptionPanel = required<HTMLElement>('accessible-description');
@@ -47,7 +46,6 @@ export class AccessibleExplorer {
   private readonly tourPrev = required<HTMLButtonElement>('accessible-tour-prev');
   private readonly landButton = required<HTMLButtonElement>('accessible-land');
   private readonly live = required<HTMLElement>('accessible-live');
-  private readonly topButton = required<HTMLButtonElement>('btn-accessible');
   private readonly preferences: AccessiblePreferences;
   private readonly destinations = new DestinationQueue((max) => this.randomIndex(max));
   private choices: HTMLButtonElement[] = [];
@@ -55,15 +53,23 @@ export class AccessibleExplorer {
   private autoTimer = 0;
   private spaceDown = false;
   private enterDown = false;
+  private shared: SharedGlobals | null = null;
+  private scanner: ScanAdapter | null = null;
+  private welcomeTicket: SpeechTicket | undefined;
+  private suppressScanSpeech = false;
+  private sharedLoading = false;
+  private readonly choiceIds = new WeakMap<HTMLButtonElement, string>();
+  private nextChoiceId = 0;
+  private readonly scanStatus = required<HTMLElement>('accessible-scan-status');
   private tourActive = false;
+  private toursPage: 0 | 1 = 0;
   private pendingRead = false;
   private detailsSelection: [UIHost['selected'], UIHost['selectedStar'], UIHost['selectedGalaxy'], UIHost['selectedLandmark'], UIHost['camera']['reference'] | UIHost['camera']['anchor']] | null = null;
 
-  constructor(private readonly host: UIHost, private readonly actions: AccessibleActions) {
+  constructor(private readonly host: UIHost) {
     this.preferences = this.load();
     this.tourDock.setAttribute('aria-label', _('Rehberli Turlar'));
     this.bindButtons();
-    this.topButton.addEventListener('click', () => this.enable());
     document.addEventListener('keydown', this.onKeyDown);
     document.addEventListener('keyup', this.onKeyUp);
     window.addEventListener('blur', () => this.releaseKeys());
@@ -71,16 +77,110 @@ export class AccessibleExplorer {
       if (document.hidden) this.releaseKeys();
     });
     this.refreshSettings();
-    this.actions.onModeChange(this.preferences.enabled);
-    if (this.preferences.enabled) {
-      this.applyMode();
-      this.openMenu();
+    this.applyMode();
+    this.openMenu(true);
+    this.initializeShared();
+  }
+
+  private initializeShared(): void {
+    if (this.shared || this.sharedLoading) return;
+    this.sharedLoading = true;
+    let migrateScan = false;
+    let migrateVoice = false;
+    try {
+      migrateScan = localStorage.getItem('narbe-scan-settings') === null;
+      migrateVoice = localStorage.getItem('narbe-voice-settings') === null;
+    } catch (error) {
+      console.warn('Unable to inspect shared accessibility preferences', error);
     }
+    void loadSharedAccessibility(() => !!this.scanner && this.preferences.enabled && !this.isStandardOverlayOpen()).then((shared) => {
+      this.shared = shared;
+      const scan = shared.NarbeScanManager;
+      const voice = shared.NarbeVoiceManager;
+      if (migrateScan) scan.updateSettings({
+        autoScan: this.preferences.autoScan,
+        scanSpeedIndex: [3, 2, 1][this.preferences.scanSpeed],
+      });
+      if (migrateVoice) voice.updateSettings({ ttsEnabled: this.preferences.speech });
+      const updatePreferences = () => {
+        this.preferences.autoScan = scan.getSettings().autoScan;
+        this.preferences.speech = voice.getSettings().ttsEnabled;
+        this.refreshSettings();
+        this.save();
+      };
+      scan.subscribe(updatePreferences);
+      voice.onSettingsChange(updatePreferences);
+      updatePreferences();
+      this.stopAutoScan();
+      this.scanner = shared.NarbeChoiceScanAdapter.create({
+        holdThreshold: 500,
+        statusHost: this.scanStatus,
+        speak: (text) => this.suppressScanSpeech ? undefined : this.announce(text),
+        onHighlight: (item) => this.paintSharedChoice(item),
+        onSelect: (item) => item.element.click(),
+      });
+      const observer = new MutationObserver(() => this.syncSharedChoices());
+      for (const id of ['help', 'settings', 'mission', 'tours']) {
+        const element = document.getElementById(id);
+        if (element) observer.observe(element, { attributes: true, attributeFilter: ['hidden'] });
+      }
+      this.syncSharedChoices(true);
+      if (this.welcomeTicket) this.scanner.setInputHeld(true);
+    }).catch((error: unknown) => {
+      this.shared = null;
+      this.scanner = null;
+      this.refreshSettings();
+      this.startAutoScan();
+      console.error('Shared accessibility resources unavailable; using built-in controls', error);
+    });
+  }
+
+  private syncSharedChoices(restoreSelection = false): void {
+    if (!this.scanner) return;
+    if (!this.preferences.enabled || this.isStandardOverlayOpen()) {
+      this.scanner.sync(null);
+      this.spaceDown = false;
+      this.enterDown = false;
+      this.shared?.NarbeScanManager.resetInputState();
+      this.clearHighlight();
+      return;
+    }
+    const root = this.mode.hidden ? (this.host.tours.active ? 'tour-dock' : 'dock')
+      : !this.tours.hidden ? 'tours' : 'menu';
+    const items = this.choices.map((element) => {
+      let id = this.choiceIds.get(element);
+      if (!id) {
+        id = String(++this.nextChoiceId);
+        this.choiceIds.set(element, id);
+      }
+      return {
+        id,
+        label: () => element.getAttribute('aria-label') || element.textContent?.replace(/\s+/g, ' ').trim() || '',
+        element,
+      };
+    });
+    const restoreId = restoreSelection ? items[this.choiceIndex]?.id : undefined;
+    this.suppressScanSpeech = restoreSelection;
+    try {
+      this.scanner.sync({ key: root, items, statusHost: this.scanStatus },
+        restoreId === undefined ? undefined : { restoreId });
+    } finally {
+      this.suppressScanSpeech = false;
+    }
+  }
+
+  private paintSharedChoice(item: Choice | null): void {
+    this.choiceIndex = item ? this.choices.indexOf(item.element) : -1;
+    this.clearHighlight();
+    if (!item) return;
+    item.element.classList.add('accessible-selected');
+    item.element.setAttribute('aria-current', 'true');
+    item.element.scrollIntoView({ block: 'nearest', inline: 'nearest' });
   }
 
   private load(): AccessiblePreferences {
     const defaults: AccessiblePreferences = {
-      enabled: false,
+      enabled: true,
       speech: true,
       autoScan: false,
       calmMotion: true,
@@ -89,7 +189,7 @@ export class AccessibleExplorer {
     try {
       const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '{}') as Partial<AccessiblePreferences>;
       return {
-        enabled: saved.enabled === true,
+        enabled: true,
         speech: saved.speech !== false,
         autoScan: saved.autoScan === true,
         calmMotion: saved.calmMotion !== false,
@@ -112,11 +212,16 @@ export class AccessibleExplorer {
 
   private bindButtons(): void {
     document.querySelectorAll<HTMLButtonElement>('[data-access-choice]').forEach((button) => {
-      button.addEventListener('click', () => this.activate(button.dataset.action ?? ''));
+      button.addEventListener('click', () => {
+        this.stopWelcome();
+        this.activate(button.dataset.action ?? '');
+      });
       if (button.dataset.action === 'details-back') {
         button.addEventListener('focus', () => {
           this.choiceIndex = this.choices.indexOf(button);
           this.clearHighlight();
+          const id = this.choiceIds.get(button);
+          if (id) this.scanner?.align(id);
         });
       }
     });
@@ -126,37 +231,10 @@ export class AccessibleExplorer {
     document.body.classList.toggle('accessible-explore', this.preferences.enabled);
     document.body.classList.toggle('accessible-calm', this.preferences.enabled && this.preferences.calmMotion);
     document.body.classList.toggle('accessible-touring', this.preferences.enabled && this.host.tours.active);
-    this.topButton.classList.toggle('active', this.preferences.enabled);
-    this.topButton.setAttribute('aria-pressed', String(this.preferences.enabled));
     this.host.setAccessibleMode(this.preferences.enabled, this.preferences.calmMotion);
-    this.actions.onModeChange(this.preferences.enabled);
   }
 
-  private enable(): void {
-    if (!this.preferences.enabled) {
-      this.preferences.enabled = true;
-      this.save();
-      this.applyMode();
-    }
-    this.openMenu();
-  }
-
-  private disable(): void {
-    this.preferences.enabled = false;
-    this.save();
-    this.stopAutoScan();
-    this.clearHighlight();
-    this.mode.hidden = true;
-    this.dock.hidden = true;
-    this.tourDock.hidden = true;
-    this.details.hidden = true;
-    this.pendingRead = false;
-    this.applyMode();
-    this.topButton.focus();
-    this.announce(_('Standart keşif görünümü'));
-  }
-
-  private openMenu(): void {
+  private openMenu(initial = false): void {
     if (!this.preferences.enabled) return;
     this.stopAutoScan();
     this.details.hidden = true;
@@ -165,9 +243,13 @@ export class AccessibleExplorer {
     this.dock.hidden = true;
     this.tourDock.hidden = true;
     this.showScreen('menu');
-    this.refreshChoices();
-    this.mode.focus({ preventScroll: true });
-    this.announce(_('Kolay Keşif menüsü. {space} sonraki seçenek, {enter} seç.', { space: 'Space', enter: 'Enter' }));
+    if (initial && this.choices.length) {
+      this.welcome();
+    } else {
+      this.announce(this.sharedBrakeEnabled()
+        ? _('Kolay Keşif menüsü. {space} otomatik taramayı duraklatır veya sürdürür, {enter} seçer.', { space: 'Space', enter: 'Enter' })
+        : _('Kolay Keşif menüsü. {space} sonraki seçenek, {enter} seç.', { space: 'Space', enter: 'Enter' }));
+    }
   }
 
   private continueExploring(announce = true): void {
@@ -180,18 +262,33 @@ export class AccessibleExplorer {
     if (announce) this.announce(_('Keşfetmeye devam. Sonraki Yer, Daha Fazla Öğren veya menüyü seçin.'));
   }
 
-  private showScreen(screen: 'menu' | 'settings' | 'tours'): void {
+  private showScreen(screen: 'menu' | 'tours'): void {
+    this.intro.hidden = screen !== 'menu';
     this.menu.hidden = screen !== 'menu';
-    this.settings.hidden = screen !== 'settings';
     this.tours.hidden = screen !== 'tours';
     this.refreshSettings();
     this.refreshChoices();
+    this.focusFirstChoice();
   }
 
   private openTours(): void {
+    this.toursPage = 0;
+    const hasTours = this.renderToursPage();
+    this.showScreen('tours');
+    this.announce(hasTours ? this.toursTitle.textContent! : _('Kullanılabilir tur bulunamadı'));
+  }
+
+  private renderToursPage(): boolean {
+    const tours = this.host.tours.available().filter((tour) => tour.id !== 'pulsars');
+    const hasSecondPage = tours.length > 1;
+    const pageSize = Math.ceil(tours.length / 2);
+    this.toursTitle.textContent = hasSecondPage
+      ? _('Rehberli Turlar: Sayfa {page} / {total}', { page: this.toursPage + 1, total: 2 })
+      : _('Rehberli Turlar');
+    this.toursNextPage.hidden = !hasSecondPage || this.toursPage === 1;
+    this.toursPrevPage.hidden = !hasSecondPage || this.toursPage === 0;
     this.toursList.replaceChildren();
-    const tours = this.host.tours.available();
-    for (const tour of tours) {
+    for (const tour of tours.slice(this.toursPage * pageSize, (this.toursPage + 1) * pageSize)) {
       const button = document.createElement('button');
       button.className = 'accessible-choice tone-orange';
       button.dataset.accessChoice = '';
@@ -203,25 +300,43 @@ export class AccessibleExplorer {
       label.textContent = _(tour.title);
       button.append(icon, label);
       button.addEventListener('click', () => {
-        if ('speechSynthesis' in window) speechSynthesis.cancel();
+        this.cancelSpeech();
         this.host.tours.start(tour.id);
         this.continueExploring(false);
       });
       this.toursList.appendChild(button);
     }
-    this.showScreen('tours');
-    this.announce(tours.length ? _('Rehberli Turlar') : _('Kullanılabilir tur bulunamadı'));
+    return tours.length > 0;
+  }
+
+  private changeToursPage(page: 0 | 1): void {
+    this.toursPage = page;
+    this.renderToursPage();
+    this.refreshChoices();
+    this.focusFirstChoice();
+    this.toursTitle.scrollIntoView({ block: 'start', inline: 'nearest' });
+    this.announce(this.toursTitle.textContent!);
   }
 
   private refreshSettings(): void {
+    required('accessible-space-hint').textContent = this.sharedBrakeEnabled()
+      ? _('otomatik taramayı duraklat veya sürdür')
+      : _('sonraki seçeneğe geç');
     required('accessible-speech-value').textContent = this.preferences.speech ? _('Açık') : _('Kapalı');
     required('accessible-autoscan-value').textContent = this.preferences.autoScan ? _('Açık') : _('Kapalı');
     required('accessible-motion-value').textContent = this.preferences.calmMotion ? _('Açık') : _('Kapalı');
-    required('accessible-speed-value').textContent = [
+    required('accessible-speed-value').textContent = this.shared
+      ? `${this.shared.NarbeScanManager.getSettings().scanInterval / 1000} s`
+      : [
       _('Yavaş'),
       _('Orta'),
       _('Hızlı'),
     ][this.preferences.scanSpeed];
+  }
+
+  private sharedBrakeEnabled(): boolean {
+    const settings = this.shared?.NarbeScanManager.getSettings();
+    return !!settings?.autoScan && settings.spaceBrake;
   }
 
   private activate(action: string): void {
@@ -229,15 +344,15 @@ export class AccessibleExplorer {
       case 'continue': this.continueExploring(); break;
       case 'next-place': this.nextPlace(); break;
       case 'tour-next':
-        if ('speechSynthesis' in window) speechSynthesis.cancel();
+        this.cancelSpeech();
         this.host.tours.next();
         break;
       case 'tour-repeat':
-        if ('speechSynthesis' in window) speechSynthesis.cancel();
+        this.cancelSpeech();
         this.host.tours.repeat();
         break;
       case 'tour-prev':
-        if ('speechSynthesis' in window) speechSynthesis.cancel();
+        this.cancelSpeech();
         this.host.tours.prev();
         break;
       case 'tour-pause':
@@ -265,26 +380,21 @@ export class AccessibleExplorer {
         this.announce(this.host.time.paused ? _('Duraklatıldı') : _('Sürdürülüyor'));
         break;
       case 'menu': this.openMenu(); break;
-      case 'help':
-        this.continueExploring();
-        this.stopAutoScan();
-        this.actions.openHelp();
-        break;
       case 'tours':
         this.openTours();
         break;
-      case 'access-settings':
-        this.showScreen('settings');
-        this.announce(_('Erişilebilirlik ayarları'));
-        break;
+      case 'tours-next-page': this.changeToursPage(1); break;
+      case 'tours-prev-page': this.changeToursPage(0); break;
       case 'toggle-speech':
-        this.preferences.speech = !this.preferences.speech;
+        if (this.shared) this.shared.NarbeVoiceManager.updateSettings({ ttsEnabled: !this.preferences.speech });
+        else this.preferences.speech = !this.preferences.speech;
         this.refreshSettings();
         this.save();
         this.announce(this.preferences.speech ? _('Konuşan etiketler açık') : _('Konuşan etiketler kapalı'));
         break;
       case 'toggle-autoscan':
-        this.preferences.autoScan = !this.preferences.autoScan;
+        if (this.shared) this.shared.NarbeScanManager.updateSettings({ autoScan: !this.preferences.autoScan });
+        else this.preferences.autoScan = !this.preferences.autoScan;
         this.refreshSettings();
         this.save();
         this.restartAutoScan();
@@ -299,6 +409,12 @@ export class AccessibleExplorer {
         this.announce(this.preferences.calmMotion ? _('Sakin hareket açık') : _('Sakin hareket kapalı'));
         break;
       case 'cycle-speed':
+        if (this.shared) {
+          this.shared.NarbeScanManager.cycleScanSpeed();
+          this.refreshSettings();
+          this.announce(`${_('Tarama Hızı')}: ${this.shared.NarbeScanManager.getSettings().scanInterval / 1000} s`);
+          break;
+        }
         this.preferences.scanSpeed = (this.preferences.scanSpeed + 1) % SCAN_SPEEDS.length;
         this.refreshSettings();
         this.save();
@@ -309,7 +425,6 @@ export class AccessibleExplorer {
         this.showScreen('menu');
         this.announce(_('Kolay Keşif menüsü'));
         break;
-      case 'exit': this.disable(); break;
     }
   }
 
@@ -452,7 +567,7 @@ export class AccessibleExplorer {
 
   private refreshChoices(): void {
     const root = this.mode.hidden ? (this.host.tours.active ? this.tourDock : this.dock)
-      : (!this.settings.hidden ? this.settings : !this.tours.hidden ? this.tours : this.menu);
+      : (!this.tours.hidden ? this.tours : this.menu);
     this.landButton.hidden = this.mode.hidden ? !this.host.canLandOnSelected() : true;
     required('accessible-land-label').textContent = this.host.isLandedOnSelected()
       ? _('Yüzeyden Kalk')
@@ -465,6 +580,7 @@ export class AccessibleExplorer {
     this.choiceIndex = -1;
     this.clearHighlight();
     this.restartAutoScan();
+    this.syncSharedChoices();
   }
 
   private clearHighlight(): void {
@@ -474,7 +590,7 @@ export class AccessibleExplorer {
     });
   }
 
-  private highlight(index: number): void {
+  private highlight(index: number, announce = true): void {
     if (!this.choices.length) return;
     this.choiceIndex = (index + this.choices.length) % this.choices.length;
     this.clearHighlight();
@@ -482,10 +598,30 @@ export class AccessibleExplorer {
     button.classList.add('accessible-selected');
     button.setAttribute('aria-current', 'true');
     button.scrollIntoView({ block: 'nearest', inline: 'nearest' });
-    this.announce(button.getAttribute('aria-label') || button.textContent?.replace(/\s+/g, ' ').trim() || '');
+    if (announce) this.announce(button.getAttribute('aria-label') || button.textContent?.replace(/\s+/g, ' ').trim() || '');
+  }
+
+  private focusFirstChoice(): void {
+    const button = this.choices[0];
+    if (!button) return;
+    this.highlight(0, false);
+    const id = this.choiceIds.get(button);
+    if (id && this.scanner) {
+      this.suppressScanSpeech = true;
+      try {
+        this.scanner.align(id);
+      } finally {
+        this.suppressScanSpeech = false;
+      }
+    }
+    button.focus({ preventScroll: true });
   }
 
   private step(): void {
+    if (this.scanner) {
+      this.scanner.step();
+      return;
+    }
     this.stopAutoScan();
     if (this.isStandardOverlayOpen()) return;
     this.highlight(this.choiceIndex + 1);
@@ -493,6 +629,10 @@ export class AccessibleExplorer {
   }
 
   private choose(): void {
+    if (this.scanner) {
+      this.scanner.select();
+      return;
+    }
     this.stopAutoScan();
     const button = this.choices[this.choiceIndex];
     if (button) button.click();
@@ -504,7 +644,7 @@ export class AccessibleExplorer {
   }
 
   private startAutoScan(): void {
-    if (!this.preferences.enabled || !this.preferences.autoScan || this.isStandardOverlayOpen()) return;
+    if (this.scanner || this.welcomeTicket || !this.preferences.enabled || !this.preferences.autoScan || this.isStandardOverlayOpen()) return;
     window.clearTimeout(this.autoTimer);
     this.autoTimer = window.setTimeout(() => this.step(), SCAN_SPEEDS[this.preferences.scanSpeed]);
   }
@@ -514,23 +654,83 @@ export class AccessibleExplorer {
     this.autoTimer = 0;
   }
 
-  private announce(text: string): void {
+  private cancelSpeech(): void {
+    if (this.shared) this.shared.NarbeVoiceManager.cancel();
+    else if ('speechSynthesis' in window) speechSynthesis.cancel();
+  }
+
+  private welcome(): void {
+    const ticket = this.announce(_('No Returns tarafından sunulan Your Eyes in Space uygulamasının erişilebilir sürümüne hoş geldiniz! Her seferinde yeni bir yer keşfedin! Acele yok, kaybedecek bir şey yok. Sonraki seçeneğe geçmek için Space tuşuna basın. Seçmek ve hemen keşfetmeye başlamak için Enter tuşuna basın.'), true);
+    if (!ticket) return;
+    this.welcomeTicket = ticket;
+    this.stopAutoScan();
+    this.scanner?.setInputHeld(true);
+    void ticket.finished.then(() => {
+      if (this.welcomeTicket !== ticket) return;
+      this.welcomeTicket = undefined;
+      this.scanner?.setInputHeld(false);
+      this.startAutoScan();
+    });
+  }
+
+  private stopWelcome(): void {
+    if (!this.welcomeTicket) return;
+    const ticket = this.welcomeTicket;
+    this.welcomeTicket = undefined;
+    ticket.cancel();
+    this.scanner?.setInputHeld(false);
+    this.startAutoScan();
+  }
+
+  private announce(text: string, trackCompletion = false): SpeechTicket | undefined {
     if (!text) return;
     this.live.textContent = '';
     window.setTimeout(() => { this.live.textContent = text; }, 20);
+    if (this.shared) return this.shared.NarbeVoiceManager.speak(text);
     if (!this.preferences.speech || !('speechSynthesis' in window)) return;
     speechSynthesis.cancel();
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.lang = currentLocale();
     utterance.rate = this.preferences.autoScan ? 0.95 : 1;
+    if (!trackCompletion) {
+      speechSynthesis.speak(utterance);
+      return;
+    }
+    let started = false;
+    let done = false;
+    let finish!: (result: { reason: string; started: boolean }) => void;
+    const finished = new Promise<{ reason: string; started: boolean }>((resolve) => { finish = resolve; });
+    const timer = window.setTimeout(() => complete('timeout'), 30000);
+    const startTimer = window.setTimeout(() => {
+      if (!started) {
+        console.warn('Welcome narration could not start; browser audio may require interaction');
+        complete('failed-to-start');
+      }
+    }, 2000);
+    const complete = (reason: string) => {
+      if (done) return;
+      done = true;
+      window.clearTimeout(timer);
+      window.clearTimeout(startTimer);
+      finish({ reason, started });
+    };
+    utterance.onstart = () => { started = true; };
+    utterance.onend = () => complete('end');
+    utterance.onerror = (event) => {
+      console.warn('Welcome narration failed', event.error);
+      complete('error');
+    };
     speechSynthesis.speak(utterance);
+    return { finished, cancel: () => { complete('cancelled'); speechSynthesis.cancel(); } };
   }
 
   private onKeyDown = (event: KeyboardEvent): void => {
     if (!this.preferences.enabled || this.isStandardOverlayOpen()) return;
+    if (['Tab', 'Escape', 'Space', 'Enter', 'NumpadEnter'].includes(event.code)) this.stopWelcome();
     if (event.code === 'Tab' && !this.mode.hidden) {
       event.preventDefault();
-      this.highlight(this.choiceIndex + (event.shiftKey ? -1 : 1));
+      if (this.scanner) this.scanner.step(event.shiftKey ? -1 : 1);
+      else this.highlight(this.choiceIndex + (event.shiftKey ? -1 : 1));
       return;
     }
     if (event.code === 'Escape') {
@@ -538,20 +738,26 @@ export class AccessibleExplorer {
       event.stopPropagation();
       if (!this.details.hidden && !this.detailsDescription.hidden) this.closeDetails();
       else if (this.mode.hidden) this.openMenu();
-      else if (!this.settings.hidden || !this.tours.hidden) this.showScreen('menu');
+      else if (!this.tours.hidden) this.showScreen('menu');
       else this.continueExploring();
       return;
     }
     if (event.code === 'Space') {
       event.preventDefault();
       event.stopPropagation();
-      if (!event.repeat && !this.spaceDown) this.spaceDown = true;
+      if (!event.repeat && !this.spaceDown) {
+        this.spaceDown = true;
+        this.scanner?.brakePress();
+      }
       return;
     }
     if (event.code === 'Enter' || event.code === 'NumpadEnter') {
       event.preventDefault();
       event.stopPropagation();
-      if (!event.repeat && !this.enterDown) this.enterDown = true;
+      if (!event.repeat && !this.enterDown) {
+        this.enterDown = true;
+        this.scanner?.setInputHeld(true);
+      }
     }
   };
 
@@ -561,17 +767,21 @@ export class AccessibleExplorer {
       event.preventDefault();
       event.stopPropagation();
       this.spaceDown = false;
-      this.step();
+      if (!this.scanner?.brakeRelease()) this.step();
     } else if ((event.code === 'Enter' || event.code === 'NumpadEnter') && this.enterDown) {
       event.preventDefault();
       event.stopPropagation();
       this.enterDown = false;
       this.choose();
+      this.scanner?.setInputHeld(false);
     }
   };
 
   private releaseKeys(): void {
     this.spaceDown = false;
     this.enterDown = false;
+    this.scanner?.cancelInput();
+    if (this.welcomeTicket) this.scanner?.setInputHeld(true);
+    this.shared?.NarbeScanManager.resetInputState();
   }
 }

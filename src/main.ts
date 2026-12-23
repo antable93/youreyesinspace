@@ -1065,6 +1065,7 @@ class App implements UIHost {
   }
 
   private onKey(code: string, e: KeyboardEvent): void {
+    if (this.accessibleMode && (code === 'KeyU' || code === 'Slash' || code === 'Tab')) return;
     const s = this.settings;
     const sel = this.selected;
     switch (code) {

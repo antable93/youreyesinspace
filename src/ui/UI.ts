@@ -175,10 +175,7 @@ export class UI {
       (state) => this.accessible?.syncTour(state));
     $('btn-tours').addEventListener('click', () => this.toggleTours());
     if (interactive) {
-      this.accessible = new AccessibleExplorer(host, {
-        openHelp: () => this.toggleHelp(true),
-        onModeChange: (enabled) => $('btn-accessible').setAttribute('aria-pressed', String(enabled)),
-      });
+      this.accessible = new AccessibleExplorer(host);
     }
     // phones: the info sheet starts folded (name + actions) so the view stays visible
     if (window.matchMedia('(max-width: 700px)').matches) this.info.classList.add('collapsed');

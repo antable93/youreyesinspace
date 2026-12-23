@@ -71,6 +71,7 @@ export function accessibleDestinations(host: UIHost): PlaceDestination[] {
   }
   for (const group of PLACES) {
     for (const place of group.items) {
+      if (place.kind === 'landmark' && host.universe.landmark(place.ref)?.def.kind === 'pulsar') continue;
       const destination = resolvePlace(host, place);
       if (destination && !destinations.has(destination.key)) destinations.set(destination.key, destination);
     }
