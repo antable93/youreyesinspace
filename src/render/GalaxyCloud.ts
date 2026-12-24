@@ -55,6 +55,7 @@ export class GalaxyCloud {
         uSkyRadius: { value: SKY_RADIUS_KM * 0.985 },
         uPxPerRad: { value: 1000 },
         uBlobRadius: { value: this.blobRadius },
+        uFootprintScale: { value: 1 },
         uAlpha: { value: alpha },
         uFade: { value: 1 },
         uMaxPx: { value: maxPointPx },
@@ -74,12 +75,13 @@ export class GalaxyCloud {
   }
 
   /** @param camPc camera (scene pc) */
-  update(camPc: Vector3, pxPerRad: number, pixelRatio: number, visible: boolean): void {
+  update(camPc: Vector3, pxPerRad: number, pixelRatio: number, visible: boolean, sharpenBackground = false): void {
     const u = this.mat.uniforms;
     u.uCenterRel.value.copy(this.center).sub(camPc);
     u.uPxPerRad.value = pxPerRad;
     u.uPixelRatio.value = pixelRatio;
     const ratio = u.uCenterRel.value.length() / this.model.radius;
+    u.uFootprintScale.value = sharpenBackground ? 0.5 + 0.5 * smoothstep(1, 1.5, ratio) : 1;
     // crossfade with the sprite: fully on inside 8 radii, gone beyond 18
     const fade = 1 - smoothstep(8, 18, ratio);
     u.uFade.value = fade;

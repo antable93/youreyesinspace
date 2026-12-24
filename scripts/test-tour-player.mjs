@@ -54,12 +54,13 @@ globalThis.fetch = () => new Promise((resolve) => { resolveManifest = resolve; }
 const camera = { autopilot: null, autoOrbit: 0 };
 const rates = [];
 const time = { rate: 1, paused: false, jd: 1, setRate(rate) { rates.push(rate); this.rate = rate; this.paused = false; }, togglePause() { this.paused = !this.paused; } };
-const flight = {};
+const flight = { t: 0, duration: 1 };
 const host = {
   camera, time, universe: {},
   goToTourBody() { camera.autopilot = flight; }, setTourOverrides() {}, setSurfacePin() {}, setComparison() {}, setPulse() {},
 };
 const player = new TourPlayer(host, false);
+player.setNarrationEnabled(false);
 const manifest = JSON.parse(readFileSync(join('public', 'tours', 'en', 'solar-system.json'), 'utf8'));
 const sun = manifest.steps.sun.sentences;
 player.start('solar-system');
@@ -72,6 +73,9 @@ resolveManifest({ ok: true, headers: new Headers({ 'content-type': 'application/
 await new Promise((resolve) => setTimeout(resolve, 0));
 assert.match(player.audio.src, /solar-system\/sun\.mp3/);
 assert.equal(player.audio.paused, false, 'narration starts after its manifest loads');
+assert.equal(player.audio.muted, true, 'Without Audio keeps guided narration muted during playback');
+player.setNarrationEnabled(true);
+assert.equal(player.audio.muted, false, 'spoken labels can enable narration again');
 player.audio.currentTime = sun[0].end;
 player.audio.listeners.timeupdate();
 assert.equal(player.state.stepIndex, 0);
@@ -142,6 +146,63 @@ player.update(0);
 player.next();
 assert.equal(player.active, false);
 assert.equal(endReason, 'finished', 'Continue ends the tour after the final sentence');
+
+globalThis.fetch = async () => ({ ok: true, headers: new Headers({ 'content-type': 'application/json' }), json: async () => manifest });
+flight.t = 0;
+player.start('solar-system', { narrateAfterArrival: true });
+await new Promise((resolve) => setTimeout(resolve, 0));
+assert.equal(player.audio.paused, true, 'accessible tour narration waits until the destination is reached');
+player.update(0.5);
+assert.equal(player.audio.paused, true, 'narration remains paused during flight');
+flight.t = flight.duration;
+camera.autopilot = null;
+player.update(0);
+assert.equal(player.audio.paused, false, 'accessible tour narration starts on arrival');
+for (const sentence of sun) {
+  player.audio.currentTime = sentence.end;
+  player.update(0);
+  player.next();
+}
+flight.t = 0;
+await new Promise((resolve) => setTimeout(resolve, 0));
+assert.equal(player.state.stepIndex, 1, 'Continue starts the next stop');
+assert.equal(player.audio.paused, true, 'the next stop also waits for arrival');
+flight.t = flight.duration;
+camera.autopilot = null;
+player.update(0);
+assert.equal(player.audio.paused, false, 'the next stop begins narrating on arrival');
+player.stop();
+flight.t = 0;
+player.start('solar-system', { narrateAfterArrival: true });
+await new Promise((resolve) => setTimeout(resolve, 0));
+player.togglePause();
+flight.t = flight.duration;
+camera.autopilot = null;
+player.update(0);
+assert.equal(player.audio.paused, true, 'explicit pause prevents narration after arrival');
+player.togglePause();
+player.update(0);
+assert.equal(player.audio.paused, false, 'resuming after arrival starts narration');
+player.stop();
+flight.t = 0;
+player.start('solar-system', { narrateAfterArrival: true });
+await new Promise((resolve) => setTimeout(resolve, 0));
+camera.autopilot = null;
+player.update(0);
+assert.equal(player.active, false, 'an interrupted flight does not start destination narration');
+
+globalThis.fetch = async () => ({ ok: false });
+flight.t = 0;
+player.start('solar-system', { narrateAfterArrival: true });
+await new Promise((resolve) => setTimeout(resolve, 0));
+player.update(1000);
+assert.equal(player.state.phase, 'flying', 'text-only tours also wait for arrival');
+flight.t = flight.duration;
+camera.autopilot = null;
+player.update(0);
+player.update(1000);
+assert.equal(player.state.phase, 'waiting', 'text-only tours advance after arrival');
+player.stop();
 
 globalThis.fetch = () => new Promise((resolve) => { resolveManifest = resolve; });
 player.start('solar-system');

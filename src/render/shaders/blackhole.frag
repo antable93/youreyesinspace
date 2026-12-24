@@ -3,6 +3,8 @@
 uniform sampler2D tDiffuse;
 uniform float uTanHalfFov;
 uniform float uAspect;
+uniform float uViewOffsetX;
+uniform float uViewOffsetY;
 uniform vec3 uBHPos;        // camera-space position of the black hole (r_s)
 uniform vec3 uDiskNormal;   // camera-space disk axis (unit)
 uniform float uDiskInner;   // r_s
@@ -20,6 +22,8 @@ const float PI = 3.14159265359;
 
 vec3 rayDir(vec2 uv) {
   vec2 n = uv * 2.0 - 1.0;
+  n.x += uViewOffsetX;
+  n.y -= uViewOffsetY;
   return normalize(vec3(n.x * uTanHalfFov * uAspect, n.y * uTanHalfFov, -1.0));
 }
 
@@ -27,6 +31,8 @@ vec3 rayDir(vec2 uv) {
 vec3 background(vec3 v) {
   if (v.z >= -1e-4) return vec3(0.0);
   vec2 s = vec2(v.x / (-v.z) / (uTanHalfFov * uAspect), v.y / (-v.z) / uTanHalfFov);
+  s.x -= uViewOffsetX;
+  s.y += uViewOffsetY;
   vec2 uv = s * 0.5 + 0.5;
   if (any(lessThan(uv, vec2(0.0))) || any(greaterThan(uv, vec2(1.0)))) return vec3(0.0);
   return texture2D(tDiffuse, uv).rgb;

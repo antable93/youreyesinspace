@@ -158,6 +158,10 @@ export class UI {
   private fps = 0;
   private accessible: AccessibleExplorer | null = null;
 
+  accessibleFramingBounds(height: number): { top: number; bottom: number } | null {
+    return this.accessible?.framingBounds(height) ?? null;
+  }
+
   constructor(private readonly host: UIHost, private readonly interactive = true) {
     this.bindTime();
     this.bindActions();
@@ -532,10 +536,11 @@ export class UI {
     this.landBtn.hidden = !selected || !this.host.canLandOnSelected();
     this.landBtn.classList.toggle('active', !!selected && this.host.isLandedOnSelected());
     this.landBtn.textContent = this.host.isLandedOnSelected() ? _('Yüzeyden Kalk') : _('Yüzeye İn');
-    const dockLand = document.getElementById('accessible-land');
+    const dockLand = document.querySelector<HTMLButtonElement>('#accessible-land');
     const dockLandLabel = document.getElementById('accessible-land-label');
     if (dockLand && dockLandLabel) {
-      dockLand.hidden = !selected || !this.host.canLandOnSelected();
+      dockLand.hidden = false;
+      dockLand.disabled = !this.host.canLandOnSelected();
       dockLandLabel.textContent = this.host.isLandedOnSelected() ? _('Yüzeyden Kalk') : _('Yüzeye İn');
     }
 
@@ -583,6 +588,7 @@ export class UI {
       this.info.hidden = true;
     }
     this.accessible?.syncSelection();
+    this.accessible?.updateAudio(dt);
     this.accessible?.positionObjectLabel(selectedPosition);
   }
 

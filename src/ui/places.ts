@@ -85,7 +85,7 @@ export class DestinationQueue {
 
   constructor(private readonly randomIndex: (max: number) => number) {}
 
-  next(destinations: PlaceDestination[]): PlaceDestination | null {
+  next(destinations: PlaceDestination[], current: string | null = null): PlaceDestination | null {
     const available = new Map(destinations.map((destination) => [destination.key, destination]));
     this.remaining = this.remaining.filter((key) => available.has(key));
     if (!this.remaining.length) {
@@ -94,7 +94,7 @@ export class DestinationQueue {
         const j = this.randomIndex(i + 1);
         [this.remaining[i], this.remaining[j]] = [this.remaining[j], this.remaining[i]];
       }
-      if (this.remaining.length > 1 && this.remaining[this.remaining.length - 1] === this.last) {
+      if (this.remaining.length > 1 && this.remaining[this.remaining.length - 1] === (current ?? this.last)) {
         [this.remaining[0], this.remaining[this.remaining.length - 1]] =
           [this.remaining[this.remaining.length - 1], this.remaining[0]];
       }
@@ -103,6 +103,40 @@ export class DestinationQueue {
     if (key === undefined) return null;
     this.last = key;
     return available.get(key)!;
+  }
+}
+
+export class DestinationHistory {
+  private keys: string[] = [];
+  private index = -1;
+
+  get current(): string | null { return this.keys[this.index] ?? null; }
+
+  record(key: string): void {
+    if (this.current === key) return;
+    this.keys = this.keys.slice(0, this.index + 1);
+    this.keys.push(key);
+    this.index = this.keys.length - 1;
+  }
+
+  previous(destinations: PlaceDestination[]): PlaceDestination | null {
+    return this.move(destinations, -1);
+  }
+
+  next(destinations: PlaceDestination[]): PlaceDestination | null {
+    return this.move(destinations, 1);
+  }
+
+  private move(destinations: PlaceDestination[], direction: -1 | 1): PlaceDestination | null {
+    const available = new Map(destinations.map((destination) => [destination.key, destination]));
+    for (let i = this.index + direction; i >= 0 && i < this.keys.length; i += direction) {
+      const destination = available.get(this.keys[i]);
+      if (destination) {
+        this.index = i;
+        return destination;
+      }
+    }
+    return null;
   }
 }
 

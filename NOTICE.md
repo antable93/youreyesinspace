@@ -45,6 +45,21 @@ Loaded at runtime directly from NASA servers; see `src/data/imagery.ts`.
 * Moon — [NASA Moon Trek](https://trek.nasa.gov/moon/): *LRO WAC Global Mosaic* — public domain.
 * Mars — [NASA Mars Trek](https://trek.nasa.gov/mars/): *Viking MDIM 2.1 Colour Mosaic* — public domain.
 
+## Embedded Moon surface (not bundled)
+
+Easy Explore conditionally embeds [Moon surface](https://antable93.github.io/moon-surface/),
+a hosted version of [Taras Shynkarenko's procedural WebGPU renderer](https://github.com/TarasShyn/moon-surface).
+The original project is MIT-licensed, copyright 2026 Taras Shynkarenko; its post-processing
+also credits Maksymilian Dendura's MIT-licensed [web-ocean](https://github.com/Noniv/web-ocean).
+No source code or assets from that renderer are bundled here. It is illustrative, not measured
+lunar elevation or imagery, and requires WebGPU and a network connection. Its independently hosted
+code and availability can change.
+
+## Bundled audio
+
+* `public/audio/drifting-through-the-nebula.mp3` — [Drifting Through the Nebula (Ambient)](https://opengameart.org/content/drifting-through-the-nebula-ambient) by HitCtrl, unmodified, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/).
+* `public/audio/whoosh-1.wav` — [Whoosh 1](https://opengameart.org/content/whoosh-1) by Bart Kelsey, unmodified, [CC BY-SA 3.0](https://creativecommons.org/licenses/by-sa/3.0/).
+
 ## Software dependencies
 
 * [three.js](https://threejs.org/) — MIT

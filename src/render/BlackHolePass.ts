@@ -17,6 +17,8 @@ export class BlackHolePass extends ShaderPass {
         tDiffuse: { value: null },
         uTanHalfFov: { value: 0.5 },
         uAspect: { value: 1 },
+        uViewOffsetX: { value: 0 },
+        uViewOffsetY: { value: 0 },
         uBHPos: { value: new Vector3(0, 0, -100) },
         uDiskNormal: { value: new Vector3(0, 1, 0) },
         uDiskInner: { value: 3 },
@@ -42,7 +44,7 @@ export class BlackHolePass extends ShaderPass {
    * Point the pass at a black hole. `relPos` is the hole's camera-relative position (km).
    * Returns false (and disables the pass) when lensing would be sub-pixel.
    */
-  target(body: CelestialBody, relPos: Vector3, camQuat: Quaternion, fovRad: number, aspect: number, viewportH: number, time: number): boolean {
+  target(body: CelestialBody, relPos: Vector3, camQuat: Quaternion, fovRad: number, aspect: number, viewportH: number, time: number, viewOffsetY = 0, viewOffsetX = 0): boolean {
     const a = body.data.appearance;
     if (a.kind !== 'blackhole') { this.enabled = false; return false; }
     const rs = body.radius;
@@ -61,6 +63,8 @@ export class BlackHolePass extends ShaderPass {
     u.uDiskBright.value = a.disk.brightness;
     u.uTanHalfFov.value = Math.tan(fovRad / 2);
     u.uAspect.value = aspect;
+    u.uViewOffsetX.value = viewOffsetX;
+    u.uViewOffsetY.value = viewOffsetY;
     u.uTime.value = ((time % 500) + 500) % 500; // hours, wrapped: large arguments would break sin/cos precision in the shader
     u.uSeed.value = a.seed;
     // ray-traced region: everything the disk and the strong-field shadow could touch

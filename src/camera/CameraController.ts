@@ -79,11 +79,15 @@ export class CameraController {
   altitude = 0;
   nearest: CelestialBody | null = null;
   autopilot: Autopilot | null = null;
+  /** Complete destination flights immediately, retaining their normal arrival setup. */
+  instantTravel = false;
   /**
    * Slow automatic rotation around the orbit pivot (rad/s) — the opening view and guided tours
    * while dwelling. Any new flight or re-targeting clears it.
    */
   autoOrbit = 0;
+  /** Preserve sub-kilometre orbit offsets when following distant objects. */
+  stableOrbit = false;
   private landed: SurfaceLanding | null = null;
   private pendingLanding: SurfaceLanding | null = null;
   private departing: { body: CelestialBody; frame: Quaternion; surfaceRadius: number; altitude: number; progress: number } | null = null;
@@ -97,6 +101,9 @@ export class CameraController {
 
   private readonly refLastPos = new Vector3();
   private readonly velocity = new Vector3();
+  private orbitPivot: CelestialBody | OrbitAnchor | null = null;
+  private readonly orbitOffset = new Vector3();
+  private readonly orbitLastPosition = new Vector3();
 
   constructor(private readonly universe: Universe) {}
 
@@ -115,6 +122,37 @@ export class CameraController {
     this.anchor = null;
     this.mode = 'orbit';
     this.autopilot = null;
+  }
+
+  /** Current orbit radius, retaining the precise offset for distant moving objects. */
+  get orbitDistance(): number | null {
+    const pivot = this.target ?? this.anchor;
+    if (this.mode !== 'orbit' || !pivot) return null;
+    if (this.stableOrbit && this.orbitPivot === pivot && this.position.equals(this.orbitLastPosition))
+      return this.orbitOffset.length();
+    return this.position.distanceTo(pivot.position);
+  }
+
+  /** Adjust a flight's arrival distance or the current orbit without changing its direction. */
+  reframeDistance(distance: number): void {
+    if (this.autopilot && (this.autopilot.kind === 'goto' || this.autopilot.kind === 'gotoPoint')) {
+      this.autopilot.dist1 = distance;
+      return;
+    }
+    const pivot = this.target ?? this.anchor;
+    if (this.mode !== 'orbit' || !pivot) return;
+    const offset = new Vector3().copy(this.position).sub(pivot.position);
+    if (this.stableOrbit && this.orbitPivot === pivot && this.position.equals(this.orbitLastPosition))
+      offset.copy(this.orbitOffset);
+    if (offset.lengthSq() === 0) return;
+    this.position.copy(pivot.position).add(offset.setLength(distance));
+    if (this.stableOrbit) {
+      this.orbitPivot = pivot;
+      this.orbitOffset.copy(offset);
+      this.orbitLastPosition.copy(this.position);
+    } else {
+      this.orbitPivot = null;
+    }
   }
 
   /** Orbit a fixed point of the current frame (galaxy centre, nebula…) without moving first. */
@@ -331,6 +369,10 @@ export class CameraController {
     return !!body && this.landed?.body === body;
   }
 
+  get surfaceTransition(): boolean {
+    return !!this.landed || !!this.pendingLanding || !!this.departing;
+  }
+
   goToSurface(body: CelestialBody, durationS = 3.2): void {
     const worldNormal = _v.copy(this.universe.star.position).sub(body.position);
     if (worldNormal.lengthSq() < 1e-12) worldNormal.copy(this.position).sub(body.position);
@@ -430,10 +472,12 @@ export class CameraController {
   }
 
   update(dt: number, input: Input, viewportW: number, viewportH: number, fovRad: number): void {
+    if (!this.stableOrbit || this.autopilot || this.mode !== 'orbit') this.orbitPivot = null;
     // 1. Inherit reference-frame motion
     if (this.reference) {
       _v.copy(this.reference.position).sub(this.refLastPos);
       this.position.add(_v);
+      if (this.orbitPivot) this.orbitLastPosition.add(_v);
       this.refLastPos.copy(this.reference.position);
     }
 
@@ -444,7 +488,9 @@ export class CameraController {
     // 2. Autopilot
     if (this.autopilot) {
       const ap = this.autopilot;
-      ap.t += dt;
+      if (this.instantTravel && (ap.kind === 'goto' || ap.kind === 'gotoPoint') &&
+        !this.pendingLanding && !this.departing) ap.t = ap.duration;
+      else ap.t += dt;
       const raw = Math.min(1, ap.t / ap.duration);
       const progress = ap.gentleStart && raw < 0.25 ? raw * smoothstep(raw / 0.25) : raw;
       const s = smoothstep(progress);
@@ -533,10 +579,12 @@ export class CameraController {
         this.speed = 0;
         return;
       }
-      const pivot: { position: Vector3; radius: number } | null = this.target ?? this.anchor;
+      const pivot = this.target ?? this.anchor;
       if (this.mode === 'orbit' && pivot) {
         const tgt = pivot;
         const offset = _v.copy(this.position).sub(tgt.position);
+        if (this.stableOrbit && this.orbitPivot === pivot && this.position.equals(this.orbitLastPosition))
+          offset.copy(this.orbitOffset);
         if (dx !== 0 || dy !== 0) {
           const up = _v2.set(0, 1, 0).applyQuaternion(this.quaternion);
           _q.setFromAxisAngle(up, -dx * this.mouseSensitivity);
@@ -584,6 +632,11 @@ export class CameraController {
           offset.applyQuaternion(_q);
           this.quaternion.premultiply(_q);
           this.position.copy(tgt.position).add(offset);
+        }
+        if (this.stableOrbit) {
+          this.orbitPivot = pivot;
+          this.orbitOffset.copy(offset);
+          this.orbitLastPosition.copy(this.position);
         }
         this.speed = 0;
       } else {

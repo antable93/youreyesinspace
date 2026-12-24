@@ -26,6 +26,7 @@ interface Cloud {
   points: Points;
   mat: ShaderMaterial;
   center: Vector3;
+  framingRadius: number;
 }
 
 /**
@@ -100,6 +101,7 @@ export class NebulaClouds {
     const col = new Float32Array(COUNT * 3);
     const w = new Float32Array(COUNT);
     const size = new Float32Array(COUNT);
+    let framingRadius = 0;
     for (let n = 0; n < COUNT; n++) {
       // inverse-CDF sample of a cell
       const u = rng.next() * sum;
@@ -128,6 +130,7 @@ export class NebulaClouds {
         z = depth * env * Math.max(-1, Math.min(1, nz));
       }
       pos[n * 3] = x; pos[n * 3 + 1] = y; pos[n * 3 + 2] = z;
+      framingRadius = Math.max(framingRadius, Math.hypot(x, y, z));
       // chroma only: brightness is carried by density × weight
       const inv = 1 / Math.max(raw[i], 1e-4);
       col[n * 3] = Math.min(srgb(data[i * 4]) * inv, 4);
@@ -181,7 +184,11 @@ export class NebulaClouds {
     points.renderOrder = -11;
     points.visible = false;
     this.scene.add(points);
-    this.clouds.push({ index, landmark: l, points, mat, center });
+    this.clouds.push({ index, landmark: l, points, mat, center, framingRadius: framingRadius + blob * 3 });
+  }
+
+  framingRadius(index: number): number | null {
+    return this.clouds.find((cloud) => cloud.index === index)?.framingRadius ?? null;
   }
 
   /**

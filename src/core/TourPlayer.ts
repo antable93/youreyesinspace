@@ -136,7 +136,9 @@ export class TourPlayer {
   private token = 0;
   private manifestToken = 0;
   /** the flight we started for the current step — a different one means the user navigated away */
-  private flight: object | null = null;
+  private flight: TourHost['camera']['autopilot'] = null;
+  private narrateAfterArrival = false;
+  private pendingSentenceIndex: number | null = null;
   /** cues of the current step already fired */
   private fired = new Set<TourCue>();
   private cueTimes = new Map<TourCue, number>();
@@ -164,6 +166,10 @@ export class TourPlayer {
     return this.state.tour !== null;
   }
 
+  setNarrationEnabled(enabled: boolean): void {
+    this.audio.muted = !enabled;
+  }
+
   get step(): TourStep | null {
     const t = this.state.tour;
     return t ? t.steps[this.state.stepIndex] ?? null : null;
@@ -180,10 +186,11 @@ export class TourPlayer {
     return TOURS.filter((t) => t.steps.every((s) => this.resolvable(s.target)));
   }
 
-  start(tourId: string): void {
+  start(tourId: string, options: { narrateAfterArrival?: boolean } = {}): void {
     const tour = TOURS.find((t) => t.id === tourId);
     if (!tour) return;
     if (this.active) this.teardown();
+    this.narrateAfterArrival = options.narrateAfterArrival === true;
     const time = this.host.time;
     this.savedRate = time.rate;
     this.savedPaused = time.paused;
@@ -260,6 +267,18 @@ export class TourPlayer {
       return;
     }
     if (this.audioPending) {
+      if (this.pendingSentenceIndex !== null && cam.autopilot === null) {
+        if (this.flight && this.flight.t < this.flight.duration) {
+          this.stop();
+          this.onEnd?.('interrupted');
+          return;
+        }
+        const index = this.pendingSentenceIndex;
+        this.pendingSentenceIndex = null;
+        this.audioPending = false;
+        this.playSentence(index, this.state.paused);
+        return;
+      }
       if (this.state.phase === 'flying' && cam.autopilot === null) {
         this.state.phase = 'dwell';
         this.emit();
@@ -330,6 +349,7 @@ export class TourPlayer {
     this.audioEnded = false;
     this.audioFailed = false;
     this.audioPending = true;
+    this.pendingSentenceIndex = null;
     this.fired.clear();
     this.cueTimes.clear();
     this.resetCues();
@@ -360,7 +380,6 @@ export class TourPlayer {
         this.audio.src = cachedUrl ?? url;
         this.audio.currentTime = 0;
       }
-      this.audioPending = false;
       const sentences = this.sentences(step);
       const index = lastSentence ? sentences.length - 1 : 0;
       if (lastSentence && step.cues) {
@@ -370,7 +389,13 @@ export class TourPlayer {
           if (this.cueTime(step, cue, timing, duration) < sentences[index].start) this.fired.add(cue);
         }
       }
-      this.playSentence(index, this.state.paused);
+      if (this.narrateAfterArrival) {
+        this.pendingSentenceIndex = index;
+        this.update(0);
+      } else {
+        this.audioPending = false;
+        this.playSentence(index, this.state.paused);
+      }
     });
     this.emit();
   }
@@ -381,6 +406,7 @@ export class TourPlayer {
     this.audioPlayAttempt++;
     this.audio.pause();
     this.audioPending = false;
+    this.pendingSentenceIndex = null;
     this.audio.removeAttribute('src');
     this.audio.load();
     this.releaseCachedAudio();

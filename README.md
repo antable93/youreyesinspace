@@ -47,20 +47,53 @@ Vite · TypeScript · Three.js. UI in English, Turkish, German, Spanish and Fren
   This cache does not make the rest of the app available offline.
 - **Camera** — free flight, orbit, follow, autopilot, pointer-locked roaming; floating origin plus a
   logarithmic depth buffer (from 1 m to 10¹³ km).
-- **UI** — the interactive explorer opens in the Easy Explore menu with large controls,
+- **UI** — the interactive explorer first asks With Audio or Without Audio on every launch,
+  using a silent screen with large buttons and Space/Enter scanning. With Audio enables music,
+  travel sounds, spoken labels and guided-tour narration; Without Audio mutes all of them while
+  retaining tour subtitles. Either choice opens the Easy Explore menu; its Spoken Labels switch
+  remains available, while music and sound effects are controlled only by the opening audio choice.
+  Calm Motion starts off on every launch, regardless of its saved setting. Turning it on for the current session teleports to
+  destinations, including guided-tour stops, instead of flying, and fits the view immediately;
+  surface landing and takeoff transitions remain unchanged. The Easy Explore menu has large controls,
   Space/Enter scanning, spoken labels, auto-scan, calm rotating
   views, random non-repeating Solar System and Places destinations, large tour choices and dedicated
   tour controls, a clean view without object markers or names, visible asteroid and Kuiper belts,
-  automatic names and types centered on visible objects, non-modal descriptions through Learn More, and surface
-  landings for solid bodies. Destination order reshuffles after every available destination is visited.
+  automatic names and types above visible objects, non-modal descriptions through Learn More, and surface
+  landings for solid bodies. The Land button stays visible while exploring, is disabled when landing
+  is unavailable, and becomes Take Off while landed. Completing a requested landing focuses and
+  selects Take Off for scanning; cancelled landings or opening the menu do not steal focus.
+  Scanning skips the Land button when disabled.
+  Previous Place starts disabled and is skipped by scanning until Next Place successfully selects
+  a destination. It then revisits earlier destinations in this session; Next Place
+  moves forward through that history before choosing a new destination. Destination order reshuffles
+  after every available destination is visited. Learn More displays and reads one sentence at a time,
+  combining sentences of five words or fewer with the next sentence when available; a final short
+  sentence remains on its own. Pause
+  becomes Continue to resume a paused sentence or read the next one. Press Learn More again to hide the description.
   Pulsars are excluded from Easy Explore's random destinations and guided-tour choices.
   Guided tours are split across two pages, with switch-accessible page controls; the first choice
-  is focused and selected when a menu or tour page opens.
+  is focused and selected when a menu or tour page opens. Each tour page announces its first choice
+  after the page number, unless navigation interrupts the announcement. Menus retain their original
+  single-column layout and large controls, scrolling when needed on shorter screens.
+  Unresolved galaxy stars use smaller footprints when viewed from
+  inside their galaxy, keeping the Easy Explore background sharper without changing the Sun's glow.
   Speech, auto-scan, motion, and scan-speed controls are available directly on the main menu.
-  The Next Place control remains available while exploring. Easy Explore loads Narbehouse's
+  Quiet background music and a travel whoosh are available in Easy Explore through With Audio
+  on the opening screen. Teleports do not play a travel whoosh. Audio starts after a user gesture, is lowered during speech, and
+  uses bundled files; playback can still be blocked by browser or device restrictions. Sound credits
+  and licence terms are listed in NOTICE.md.
+  The Previous Place and Next Place controls remain available while exploring. Easy Explore loads Narbehouse's
   shared scanning and voice resources on startup.
   The opening menu selects Start Exploring and announces a welcome when spoken labels are enabled;
   browser autoplay restrictions can prevent speech until interaction.
+  Destination names and types are announced on arrival, not during the flight; accessible guided
+  tours also begin each stop's narration on arrival. When exploring, Learn More is selected and the
+  object announcement is followed by an Enter-key prompt. For these announcements, scanning waits if the shared voice manager times out while speech
+  is still playing. Returning to the menu offers Continue Exploring.
+  The exploration camera fits destinations between the label and controls and follows moving
+  objects, including small spacecraft far from the Sun, while slowly orbiting them. Spacecraft
+  framing follows their changing silhouette and eases into its final fit when Calm Motion is off,
+  and manual zoom remains available. Guided-tour camera behavior is unchanged when Calm Motion is off.
   Their shared settings control scanning and speech, and their voice manager selects English
   voices; scan cycles include a blank position and Space can pause automatic scanning.
   If the resources cannot load, the built-in controls remain available and an error is logged.
@@ -68,6 +101,28 @@ Vite · TypeScript · Three.js. UI in English, Turkish, German, Spanish and Fren
   The interactive explorer opens at Earth; Reach resumes its own saved journey.
   Surface landings show an offline, illustrative procedural landscape, not actual terrain or imagery;
   takeoff rises from that landscape and blends into the orbital view.
+  In Easy Explore, completed Moon landings instead display
+  [Moon surface](https://antable93.github.io/moon-surface/) in an iframe when WebGPU has an available
+  adapter and the iframe finishes loading. Selecting the Moon preloads the hidden iframe during
+  travel and orbital viewing; landing reuses it instead of starting a new navigation.
+  The built-in surface stays visible if loading is still in progress;
+  a load error or 30-second timeout is logged and retains that surface.
+  This remote, procedural view requires a network connection and is not measured lunar
+  terrain. Without WebGPU or an adapter, the built-in surface remains available. The iframe denies
+  pointer lock and is display-only so scanning, menus and takeoff remain controlled by the explorer;
+  takeoff hides and retains it while the Moon is selected, and navigating away unloads it.
+  The remote renderer runs while preloaded, so it also uses GPU resources during Moon viewing.
+  Preloading reduces startup delays, but the remote page does not provide a first-frame-ready signal.
+  With the corresponding `moon-surface` input-bridge update published, the explorer holds W
+  while landed, releases it on Pause or takeoff, and resumes it on Continue. It uses
+  origin-checked parent/iframe messages rather than cross-origin keyboard injection.
+  Preloaded or hidden views do not move. If the remote input bridge does not acknowledge
+  the connection, a warning is logged and automatic movement remains disabled.
+  The Moon-side changes must be published by the owner before the live iframe supports this;
+  preparing both repositories locally does not change the hosted renderer.
+  The remote renderer can still report its own
+  initialization or GPU errors, which the cross-origin parent cannot inspect. Standard explorer
+  and Reach surfaces are unchanged.
 - **Mobile** — touch controls (one finger look/orbit, two fingers zoom/fly and pan, tap / double tap),
   phone layout (bottom-sheet panels, safe areas), automatic lower render scale on mobile.
 - **Multilingual** — English, Turkish, German, Spanish, French. UI, info panels, the mission planner and

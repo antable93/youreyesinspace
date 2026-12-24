@@ -18,6 +18,7 @@ import { LandmarkSprites } from './render/LandmarkSprites';
 import { NebulaClouds } from './render/NebulaClouds';
 import { GalaxyCloud } from './render/GalaxyCloud';
 import { FarUniverse, localFade } from './galaxy/FarUniverse';
+import { nearestGalaxyClouds } from './galaxy/galaxies';
 import { Belts } from './render/Belts';
 import { SkyGrid } from './render/SkyGrid';
 import { Overlay, type StarSelectionScreen } from './render/Overlay';
@@ -35,8 +36,11 @@ import { ReachArrivalTrace } from './reach/ReachArrivalTrace';
 import { suppressProximaPlanetMeshes } from './reach/ReachPlanetMeshIsolation';
 import { preparePlanetResources } from './reach/ReachPlanetResourcePreparation';
 import { UI, type UIHost } from './ui/UI';
+import { accessibleFrame, accessibleModelFrame, accessibleRingDistance, smoothAccessibleFrame } from './ui/AccessibleFraming';
+import { MoonSurfaceEmbed } from './ui/MoonSurfaceEmbed';
+import { LANDMARK_IMAGES } from './data/landmarkImages';
 import { DEFAULT_SETTINGS, loadSettings, saveSettings, type Settings } from './ui/Settings';
-import { DAY_S, DEG, PARSEC_KM } from './core/constants';
+import { CAMERA_NEAR_KM, DAY_S, DEG, PARSEC_KM } from './core/constants';
 import { starLightColor } from './astro/stellar';
 import { fmtDuration, fmtLightYears } from './ui/format';
 import { _, applyDom, initI18n } from './i18n';
@@ -79,6 +83,7 @@ class App implements UIHost {
   readonly clouds = new Map<number, GalaxyCloud>();
   readonly bodies: BodyRenderer;
   private readonly surfaceScene = new SurfaceScene();
+  private readonly moonSurface = new MoonSurfaceEmbed();
   readonly points: BodyPoints;
   readonly orbits: OrbitLines;
   readonly belts: Belts;
@@ -123,6 +128,17 @@ class App implements UIHost {
   uiVisible = true;
   private accessibleMode = false;
   private accessibleCalmMotion = false;
+  private accessibleFrameKey = '';
+  private accessibleFrameFlight: object | null = null;
+  private accessibleFrameSelection = '';
+  private accessibleFrameTime = 0;
+  private accessibleManualZoom = false;
+  private accessibleProjection = false;
+  private accessibleOffsetX = 0;
+  private accessibleOffsetY = 0;
+  private accessibleTargetOffsetX = 0;
+  private accessibleTargetOffsetY = 0;
+  private accessibleTargetDistance: number | null = null;
   private wantScreenshot = false;
   private last = performance.now();
   private readonly camPosTmp = new Vector3();
@@ -394,7 +410,8 @@ class App implements UIHost {
     const arrive = l.def.kind === 'remnant' ? R * 5 : R * 3.2;
     this.camera.goToPoint(centre, arrive, fromCam, { radius: R * 0.3, name: _(l.def.name) });
     const dist = new Vector3().copy(centre).sub(this.camera.position).length();
-    this.ui.showToast(_('{name} hedefine uçuluyor… ({dist})', { name: l.def.name, dist: fmtLightYears(dist) }), 2600);
+    if (!this.camera.instantTravel)
+      this.ui.showToast(_('{name} hedefine uçuluyor… ({dist})', { name: l.def.name, dist: fmtLightYears(dist) }), 2600);
   }
 
   centerLandmark(i: number): void {
@@ -408,7 +425,7 @@ class App implements UIHost {
   goTo(b: CelestialBody): void {
     this.select(b);
     this.camera.goTo(b, this.universe.star.position);
-    this.ui.showToast(_('{name} hedefine uçuluyor…', { name: b.name }));
+    if (!this.camera.instantTravel) this.ui.showToast(_('{name} hedefine uçuluyor…', { name: b.name }));
   }
 
   /** Interstellar travel: switch the reference frame to the target system, then autopilot to its star. */
@@ -422,7 +439,8 @@ class App implements UIHost {
     this.camera.shiftFrame(delta, u.star);
     this.select(u.star);
     this.camera.goTo(u.star, u.star.position);
-    this.ui.showToast(_('{name} sistemine uçuluyor… ({dist})', { name: u.star.name, dist: fmtLightYears(delta.length()) }), 2600);
+    if (!this.camera.instantTravel)
+      this.ui.showToast(_('{name} sistemine uçuluyor… ({dist})', { name: u.star.name, dist: fmtLightYears(delta.length()) }), 2600);
   }
 
   /** Intergalactic travel: fly to a vantage point ~2.5 radii from the galaxy centre, above its disc. */
@@ -439,7 +457,8 @@ class App implements UIHost {
     // arrive in orbit around the centre; the wheel may descend deep into the galaxy
     this.camera.goToPoint(centre, R * 2.6, approach, { radius: R * 0.02, name: g.name(i) });
     const dist = new Vector3().copy(centre).sub(this.camera.position).length();
-    this.ui.showToast(_('{name} galaksisine uçuluyor… ({dist})', { name: g.name(i), dist: fmtLightYears(dist) }), 2600);
+    if (!this.camera.instantTravel)
+      this.ui.showToast(_('{name} galaksisine uçuluyor… ({dist})', { name: g.name(i), dist: fmtLightYears(dist) }), 2600);
   }
 
   center(b: CelestialBody): void {
@@ -505,7 +524,8 @@ class App implements UIHost {
     this.select(body);
     this.camera.goTo(body, u.star.position);
     const dist = body.position.distanceTo(this.camera.position);
-    this.ui.showToast(_('{name} kara deliğine uçuluyor… ({dist})', { name: body.name, dist: fmtLightYears(dist) }), 2600);
+    if (!this.camera.instantTravel)
+      this.ui.showToast(_('{name} kara deliğine uçuluyor… ({dist})', { name: body.name, dist: fmtLightYears(dist) }), 2600);
   }
 
   /** Point the camera at a black hole (no travel). */
@@ -1019,9 +1039,138 @@ class App implements UIHost {
     return true;
   }
 
+  private updateAccessibleFraming(fovRad: number, now: number, dt: number): void {
+    const eng = this.engine;
+    const cam = this.camera;
+    const bounds = !REACH_MODE && this.accessibleMode && !this.tours.active && !cam.surfaceTransition
+      ? this.ui.accessibleFramingBounds(eng.height) : null;
+    const near = bounds && this.selected?.data.type === 'spacecraft'
+      ? Math.min(CAMERA_NEAR_KM, Math.max(1e-8, this.selected.radius * 0.02)) : CAMERA_NEAR_KM;
+    if (!REACH_MODE && eng.camera.near !== near) {
+      eng.camera.near = near;
+      eng.camera.updateProjectionMatrix();
+    }
+    if (!bounds) {
+      if (this.accessibleProjection) eng.camera.clearViewOffset();
+      this.accessibleProjection = false;
+      this.accessibleOffsetX = 0;
+      this.accessibleOffsetY = 0;
+      this.accessibleTargetOffsetX = 0;
+      this.accessibleTargetOffsetY = 0;
+      this.accessibleTargetDistance = null;
+      this.accessibleFrameKey = '';
+      this.accessibleFrameFlight = null;
+      this.accessibleFrameSelection = '';
+      this.accessibleManualZoom = false;
+      return;
+    }
+
+    const frame = accessibleFrame(eng.width, eng.height, bounds.top, bounds.bottom, fovRad);
+    let radius = 0;
+    let selection = '';
+    const body = this.selected;
+    if (body && (cam.target === body || cam.autopilot?.target === body)) {
+      radius = Math.max(body.radius, body.data.rings?.outer ?? 0);
+      if (body.data.appearance.kind === 'blackhole') {
+        const disk = body.data.appearance.disk;
+        radius = body.radius * Math.max(3, disk.brightness > 0 ? disk.outer * 1.4 : 3);
+      }
+      if (body.data.type === 'barycenter')
+        for (const child of body.children) radius = Math.max(radius, child.resolved?.a ?? 0, child.radius * 8);
+      selection = `body:${body.id}`;
+    } else if (this.selectedGalaxy !== null && (cam.anchor || cam.autopilot?.kind === 'gotoPoint')) {
+      radius = this.universe.galaxies.radius[this.selectedGalaxy] * PARSEC_KM * 1.5;
+      selection = `galaxy:${this.selectedGalaxy}`;
+    } else if (this.selectedLandmark !== null && (cam.anchor || cam.autopilot?.kind === 'gotoPoint')) {
+      const landmark = this.universe.landmarks[this.selectedLandmark];
+      radius = (this.nebulaClouds.framingRadius(this.selectedLandmark)
+        ?? landmark.def.radiusPc * Math.max(1.7, (LANDMARK_IMAGES[landmark.def.id]?.span ?? 1.6) * 1.15)) * PARSEC_KM;
+      selection = `landmark:${this.selectedLandmark}`;
+    }
+    const flight = cam.autopilot;
+    const model = body?.data.type === 'spacecraft' ? this.bodies.byId.get(body.id)?.model : null;
+    const rotation = model && body ? body.rotation.toArray().map((v) => Math.round(v * 50)).join(',') : '';
+    const key = `${selection}:${radius}:${!!model}:${rotation}:${eng.width}:${eng.height}:${Math.round(bounds.top)}:${Math.round(bounds.bottom)}:${fovRad}`;
+    if (selection !== this.accessibleFrameSelection || (flight && flight !== this.accessibleFrameFlight)) {
+      this.accessibleManualZoom = false;
+      this.accessibleTargetDistance = null;
+      this.accessibleFrameSelection = selection;
+    }
+    let offsetX = this.accessibleTargetOffsetX;
+    let offsetY = this.accessibleTargetOffsetY;
+    if (!radius || !selection) {
+      offsetX = 0;
+      offsetY = Math.round(frame.offsetY);
+      this.accessibleFrameKey = '';
+      this.accessibleTargetDistance = null;
+    } else if (key !== this.accessibleFrameKey || (flight && flight !== this.accessibleFrameFlight) ||
+      (!flight && this.accessibleFrameFlight) || (!flight && model && now - this.accessibleFrameTime >= 100)) {
+      offsetX = 0;
+      offsetY = Math.round(frame.offsetY);
+      let distance = radius * frame.distancePerRadius;
+      let adjustDistance = true;
+      if (!flight && body?.data.rings) {
+        const up = new Vector3(0, 1, 0).applyQuaternion(cam.quaternion);
+        distance = Math.max(body.radius * frame.distancePerRadius,
+          accessibleRingDistance(body.data.rings.outer, up.dot(body.pole), frame.tanX, frame.tanY));
+      } else if (!flight && model && body) {
+        const view = this.bodies.byId.get(body.id);
+        if (view) {
+          const center = view.group.getWorldPosition(new Vector3());
+          const currentDistance = cam.orbitDistance ?? cam.position.distanceTo(body.position);
+          const modelFrame = accessibleModelFrame(model, center, cam.quaternion, frame.tanX, frame.tanY, near,
+            this.accessibleManualZoom ? currentDistance : undefined);
+          if (modelFrame.distance > 0) {
+            distance = modelFrame.distance;
+            adjustDistance = !this.accessibleManualZoom || distance > currentDistance;
+            offsetX = Math.round(modelFrame.horizontalCenter * eng.height / (2 * Math.tan(fovRad / 2)));
+            offsetY = Math.round(frame.offsetY - modelFrame.verticalCenter * eng.height / (2 * Math.tan(fovRad / 2)));
+          }
+        }
+      }
+      if (adjustDistance) {
+        const target = Math.max(distance, body && (!model || flight) ? body.radius + near * 1.1 : 0);
+        this.accessibleTargetDistance = target;
+      } else {
+        this.accessibleTargetDistance = null;
+      }
+      this.accessibleFrameKey = key;
+      this.accessibleFrameTime = now;
+    }
+    this.accessibleTargetOffsetX = offsetX;
+    this.accessibleTargetOffsetY = offsetY;
+    if (this.accessibleTargetDistance !== null) {
+      const current = flight
+        ? (flight.kind === 'goto' || flight.kind === 'gotoPoint' ? flight.dist1 : null)
+        : cam.orbitDistance;
+      if (current !== null) {
+        const target = this.accessibleTargetDistance;
+        const next = this.accessibleCalmMotion ? target : smoothAccessibleFrame(current, target, dt);
+        cam.reframeDistance(next);
+        if (Math.abs(next - target) <= Math.max(target * 1e-5, 1e-10)) this.accessibleTargetDistance = null;
+      }
+    }
+    if (this.accessibleProjection && !this.accessibleCalmMotion) {
+      this.accessibleOffsetX = smoothAccessibleFrame(this.accessibleOffsetX, offsetX, dt);
+      this.accessibleOffsetY = smoothAccessibleFrame(this.accessibleOffsetY, offsetY, dt);
+    } else {
+      this.accessibleOffsetX = offsetX;
+      this.accessibleOffsetY = offsetY;
+    }
+    offsetX = Math.round(this.accessibleOffsetX);
+    offsetY = Math.round(this.accessibleOffsetY);
+    this.accessibleFrameFlight = flight;
+    const view = eng.camera.view;
+    if (!this.accessibleProjection || !view || view.fullWidth !== eng.width || view.fullHeight !== eng.height ||
+      view.offsetX !== offsetX || view.offsetY !== offsetY)
+      eng.camera.setViewOffset(eng.width, eng.height, offsetX, offsetY, eng.width, eng.height);
+    this.accessibleProjection = true;
+  }
+
   setAccessibleMode(enabled: boolean, calm: boolean): void {
     this.accessibleMode = enabled;
     this.accessibleCalmMotion = calm;
+    this.camera.instantTravel = !REACH_MODE && enabled && calm;
     if (!enabled) this.camera.autoOrbit = 0;
   }
 
@@ -1170,15 +1319,11 @@ class App implements UIHost {
     const inside = g.containing(camPc, 3);
     u.currentGalaxy = inside;
 
-    // clouds for every galaxy within 18 radii (sprite ↔ cloud crossfade range)
-    const wanted = new Set<number>();
-    for (let i = 0; i < g.count; i++) {
-      const dx = g.positions[i * 3] - camPc.x, dy = g.positions[i * 3 + 1] - camPc.y, dz = g.positions[i * 3 + 2] - camPc.z;
-      if (Math.sqrt(dx * dx + dy * dy + dz * dz) < g.radius[i] * 18) wanted.add(i);
-    }
+    // Prioritize nearby clouds within the sprite ↔ cloud crossfade range.
+    const wanted = new Set(nearestGalaxyClouds(g, camPc));
     for (const [i, c] of this.clouds) if (!wanted.has(i)) { c.dispose(scene); this.clouds.delete(i); }
     for (const i of wanted) {
-      if (this.clouds.has(i) || this.clouds.size >= 3) continue;
+      if (this.clouds.has(i)) continue;
       const n = i === 0 ? 260_000 : Math.round(Math.min(160_000, 40_000 + g.radius[i] * 6));
       const cloud = new GalaxyCloud(i, g.model(i), scene, n, this.maxPointPx);
       cloud.setHighlight(this.settings.highlightProcedural);
@@ -1237,6 +1382,7 @@ class App implements UIHost {
     this.missions.update(this.time.jd, this.time.t);
     this.universe.update(this.time.jd, this.time.t);
     this.tours.update(dt);
+    this.camera.stableOrbit = !REACH_MODE && this.accessibleMode && !this.tours.active;
     if (this.accessibleMode && !this.tours.active && this.camera.mode === 'orbit' && !this.camera.autopilot && (this.camera.target || this.camera.anchor)) {
       this.camera.autoOrbit = this.accessibleCalmMotion ? 0.012 : 0.032;
     }
@@ -1257,6 +1403,11 @@ class App implements UIHost {
     } else if (this.reach?.directing) {
       this.reach.update(dt, this.time.paused);
     } else {
+      if (this.accessibleMode && !this.tours.active && !this.camera.autopilot &&
+        (this.input.wheel !== 0 || this.input.pinch !== 0 || this.input.down('KeyW') || this.input.down('KeyS'))) {
+        this.accessibleManualZoom = true;
+        this.accessibleTargetDistance = null;
+      }
       this.camera.update(this.reach && this.time.paused ? 0 : dt, this.input, eng.width, eng.height, fovRad);
       this.reach?.update(dt, this.time.paused);
     }
@@ -1287,6 +1438,7 @@ class App implements UIHost {
     }
     if (this.backdrop && this.camera.autoOrbit === 0) this.backdrop = false;
     this.checkFrameSwitch(dt);
+    this.updateAccessibleFraming(fovRad, now, dt);
     eng.camera.quaternion.copy(this.camera.quaternion);
     eng.camera.position.set(0, 0, 0);
     eng.camera.updateMatrixWorld();
@@ -1342,16 +1494,24 @@ class App implements UIHost {
       starAppearance.targetIndex, starAppearance.pointOpacity,
       pilotCruise ? this.bodies.byId.get(star.id)?.relPos ?? null : null);
     this.procPoints.update(this.camPc, eng.pixelRatio, this.universe.current.starId, dt);
-    for (const c of this.clouds.values()) c.update(this.camPc, pxPerRad, eng.pixelRatio, s.milkyWay);
+    for (const c of this.clouds.values()) c.update(this.camPc, pxPerRad, eng.pixelRatio, s.milkyWay,
+      !REACH_MODE && this.accessibleMode);
     this.galaxySprites.update(this.camPc, pxPerRad, eng.pixelRatio, this.galaxyBoost, this.universe.currentGalaxy ?? -1);
     this.landmarkSprites.update(this.camPc, pxPerRad, this.universe.current.starId, (gi) => this.galaxySprites.apparent(gi).ratio);
     this.nebulaClouds.update(this.camPc, pxPerRad, eng.pixelRatio, this.landmarkSprites.k, this.landmarkSprites.mesh.visible);
     // bottom-left credit: streamed planetary imagery first, otherwise a resolved landmark photograph
     const landedBody = this.camera.mode === 'surface' && this.camera.isLandedOn(this.camera.target)
       ? this.camera.target : null;
+    const moonSurfaceEnabled = !REACH_MODE && this.accessibleMode;
+    const embeddedMoon = this.moonSurface.update(
+      moonSurfaceEnabled && landedBody?.id === 'moon',
+      moonSurfaceEnabled && this.selected?.id === 'moon',
+      this.time.paused);
     const departure = this.camera.surfaceDeparture;
     const surfaceVisible = !!landedBody || (!!departure && departure.progress < 0.42);
-    if (surfaceVisible) this.ui.setImageryCredit(_('Yüzey görünümü: temsili, prosedürel arazi'), true);
+    if (embeddedMoon) this.ui.setImageryCredit(
+      `${_('Yüzey görünümü: temsili, prosedürel arazi')} | Moon surface: Taras Shynkarenko`, true);
+    else if (surfaceVisible) this.ui.setImageryCredit(_('Yüzey görünümü: temsili, prosedürel arazi'), true);
     else if (this.bodies.imageryCredit) this.ui.setImageryCredit(this.bodies.imageryCredit);
     else {
       this.camForward.set(0, 0, -1).applyQuaternion(this.camera.quaternion);
@@ -1374,7 +1534,9 @@ class App implements UIHost {
 
     // Render
     const renderStarted = this.arrivalTrace ? performance.now() : 0;
-    if (landedBody) this.surfaceScene.render(eng.renderer, eng.camera, this.camera, landedBody);
+    if (landedBody) {
+      if (!embeddedMoon) this.surfaceScene.render(eng.renderer, eng.camera, this.camera, landedBody);
+    }
     else {
       eng.render();
       if (departure && departure.progress < 0.42) {
@@ -1481,7 +1643,8 @@ class App implements UIHost {
       if (score > bestScore) { bestScore = score; best = v; }
     }
     if (!best) { eng.blackHole.enabled = false; return; }
-    eng.blackHole.target(best.body, best.relPos, this.camera.quaternion, fovRad, eng.camera.aspect, eng.height, this.time.t / 3600);
+    eng.blackHole.target(best.body, best.relPos, this.camera.quaternion, fovRad, eng.camera.aspect, eng.height, this.time.t / 3600,
+      2 * this.accessibleOffsetY / eng.height, 2 * this.accessibleOffsetX / eng.width);
   }
 
   /** Sky markers for black holes that live in other systems (the current one is a body). */

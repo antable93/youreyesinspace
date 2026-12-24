@@ -219,9 +219,18 @@
           <p id="accessible-intro" class="accessible-intro" data-i18n>Her seferinde yeni bir yer keşfedin! Acele yok, kaybedecek bir şey yok.</p>
           <p class="accessible-switch-hint"><kbd>Space</kbd> <span id="accessible-space-hint">sonraki seçeneğe geç</span> <span aria-hidden="true">·</span> <kbd>Enter</kbd> <span data-i18n>seç</span></p>
 
-          <div id="accessible-menu" class="accessible-list">
+          <div id="accessible-audio" class="accessible-list" hidden>
+            <h2 class="accessible-section-title" data-i18n>Ses ister misiniz?</h2>
+            <button class="accessible-choice tone-green" data-access-choice data-action="audio-on">
+              <span data-i18n>Sesli</span>
+            </button>
+            <button class="accessible-choice tone-blue" data-access-choice data-action="audio-off">
+              <span data-i18n>Sessiz</span>
+            </button>
+          </div>
+          <div id="accessible-menu" class="accessible-list" hidden>
             <button class="accessible-choice tone-green" data-access-choice data-action="continue">
-              <span class="accessible-choice-icon" aria-hidden="true">→</span><span data-i18n>Keşfetmeye Başla</span>
+              <span class="accessible-choice-icon" aria-hidden="true">→</span><span id="accessible-continue-label" data-i18n>Keşfetmeye Başla</span>
             </button>
             <button class="accessible-choice tone-orange" data-access-choice data-action="tours">
               <span class="accessible-choice-icon" aria-hidden="true">♪</span><span data-i18n>Rehberli Turlar</span>
@@ -261,25 +270,25 @@
           <div id="accessible-detail-type" class="accessible-object-type"></div>
         </div>
         <section id="accessible-description" class="tour-bar accessible-details-bar" aria-labelledby="accessible-detail-title" tabindex="0" hidden>
-          <div class="tour-head">
-            <button id="accessible-details-close" class="accessible-details-close" data-access-choice data-action="details-back" data-i18n hidden>Kapat</button>
-          </div>
           <p id="accessible-detail-description" class="tour-subtitle" hidden></p>
         </section>
       </div>
 
       <nav id="accessible-dock" class="accessible-dock" aria-label="Easy Explore controls" hidden>
+        <button id="accessible-previous" class="accessible-dock-button tone-slate" data-access-choice data-action="previous-place" disabled>
+          <span aria-hidden="true">←</span><span data-i18n>Önceki Yer</span>
+        </button>
         <button class="accessible-dock-button tone-green" data-access-choice data-action="next-place">
           <span aria-hidden="true">◎</span><span data-i18n>Sonraki Yer</span>
         </button>
-        <button class="accessible-dock-button tone-teal" data-access-choice data-action="read">
+        <button id="accessible-read" class="accessible-dock-button tone-teal" data-access-choice data-action="read" aria-controls="accessible-description" aria-expanded="false">
           <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C9.5 4.5 6 4 3 5v13c3-1 6-.5 9 1.5 3-2 6-2.5 9-1.5V5c-3-1-6-.5-9 1.5Zm0 0v13"/></svg></span><span data-i18n>Daha Fazla Öğren</span>
         </button>
-        <button id="accessible-land" class="accessible-dock-button tone-orange" data-access-choice data-action="land" hidden>
+        <button id="accessible-land" class="accessible-dock-button tone-orange" data-access-choice data-action="land" disabled>
           <span aria-hidden="true">↓</span><span id="accessible-land-label" data-i18n>Yüzeye İn</span>
         </button>
-        <button class="accessible-dock-button tone-blue" data-access-choice data-action="pause">
-          <span aria-hidden="true">Ⅱ</span><span id="accessible-pause-label" data-i18n>Duraklat</span>
+        <button id="accessible-pause" class="accessible-dock-button tone-blue" data-access-choice data-action="pause">
+          <span id="accessible-pause-icon" aria-hidden="true">Ⅱ</span><span id="accessible-pause-label" data-i18n>Duraklat</span>
         </button>
         <button class="accessible-dock-button tone-plum" data-access-choice data-action="menu">
           <span aria-hidden="true">☰</span><span data-i18n>Menü</span>

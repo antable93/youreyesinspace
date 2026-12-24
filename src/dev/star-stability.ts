@@ -79,7 +79,7 @@ if (layer === 'cloud') {
     uniforms: {
       uBasis: { value: new Matrix3() }, uCenterRel: { value: new Vector3() },
       uPixelRatio: { value: scale }, uSkyRadius: { value: skyRadius },
-      uPxPerRad: { value: 150 }, uBlobRadius: { value: 1 },
+      uPxPerRad: { value: 150 }, uBlobRadius: { value: 1 }, uFootprintScale: { value: 1 },
       uAlpha: { value: 0.5 }, uFade: { value: 1 }, uMaxPx: { value: 30 },
       uExtinction: { value: 0 }, uSoftness: { value: 1 }, uTint: { value: new Vector4(0, 0, 0, 0) },
     }, transparent: true, blending: AdditiveBlending, depthWrite: false,

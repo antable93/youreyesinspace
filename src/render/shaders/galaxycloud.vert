@@ -10,6 +10,7 @@ uniform float uPixelRatio;
 uniform float uSkyRadius;   // km
 uniform float uPxPerRad;
 uniform float uBlobRadius;  // pc
+uniform float uFootprintScale; // smaller unresolved blobs when viewing from inside the galaxy
 uniform float uAlpha;       // per-blob alpha at unit weight when unclamped
 uniform float uFade;        // global fade (LOD crossfade with the sprite)
 uniform float uMaxPx;
@@ -28,10 +29,10 @@ void main() {
   // nearby blobs shrink (grainy star clouds instead of huge soft discs); only half of the
   // flux is conserved so they don't turn into bright fake stars
   float shrink = mix(0.12, 1.0, smoothstep(6.0 * uBlobRadius, 80.0 * uBlobRadius, d));
-  float drawPx = physPx * shrink;
+  float drawPx = physPx * shrink * uFootprintScale;
   float px = clamp(drawPx, 1.5, uMaxPx);
   // conserve total flux when the sprite is clamped (far: bigger than physical → dimmer; near: smaller → brighter)
-  float a = uAlpha * weight * (drawPx * drawPx) / (px * px) / shrink;
+  float a = uAlpha * weight * (drawPx * drawPx) / (px * px) / shrink / (uFootprintScale * uFootprintScale);
   // inside the blob's neighbourhood the procedural stars take over
   a *= smoothstep(uBlobRadius * 3.0, uBlobRadius * 10.0, d);
   a *= uFade * exp(-d * uExtinction);

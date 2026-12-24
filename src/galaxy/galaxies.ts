@@ -93,6 +93,20 @@ export interface GalaxySource {
   name(i: number): string;
 }
 
+/** Select the closest cloud representations, measured in galaxy radii. */
+export function nearestGalaxyClouds(galaxies: Pick<GalaxySource, 'count' | 'positions' | 'radius'>, camPc: Vector3): number[] {
+  const candidates: Array<{ index: number; ratio: number }> = [];
+  for (let i = 0; i < galaxies.count; i++) {
+    const dx = galaxies.positions[i * 3] - camPc.x;
+    const dy = galaxies.positions[i * 3 + 1] - camPc.y;
+    const dz = galaxies.positions[i * 3 + 2] - camPc.z;
+    const ratio = Math.sqrt(dx * dx + dy * dy + dz * dz) / galaxies.radius[i];
+    if (ratio < 18) candidates.push({ index: i, ratio });
+  }
+  candidates.sort((a, b) => a.ratio - b.ratio);
+  return candidates.slice(0, 3).map((candidate) => candidate.index);
+}
+
 /** Cheap 3D value noise for the cosmic web */
 export function vnoise(x: number, y: number, z: number): number {
   const xi = Math.floor(x), yi = Math.floor(y), zi = Math.floor(z);
