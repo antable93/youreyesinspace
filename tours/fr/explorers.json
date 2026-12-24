@@ -1,0 +1,208 @@
+{
+ "voice": "altair",
+ "locale": "fr",
+ "steps": {
+  "hubble": {
+   "hash": "dc0d7f5c8a74",
+   "duration": 33.36,
+   "sentences": [
+    {
+     "start": 0.1,
+     "end": 5.96,
+     "text": "Le télescope spatial Hubble change notre regard sur l'univers depuis mille neuf cent quatre-vingt-dix."
+    },
+    {
+     "start": 5.96,
+     "end": 14.87,
+     "text": "Il orbite à cinq cent quarante kilomètres d'altitude et, avec son miroir de deux virgule quatre mètres, obtient des images libérées du flou de l'atmosphère."
+    },
+    {
+     "start": 14.87,
+     "end": 22.75,
+     "text": "Ses premières images étaient floues ; un petit défaut de son miroir a été corrigé en orbite par des astronautes en mille neuf cent quatre-vingt-treize."
+    },
+    {
+     "start": 22.75,
+     "end": 33.36,
+     "text": "Il a mesuré l'âge de l'univers, a contribué à la découverte de l'énergie noire et, avec les images du Champ profond, a montré des milliers de galaxies dans un point du ciel qui semblait vide."
+    }
+   ]
+  },
+  "iss": {
+   "hash": "4d7ad4a2b4e1",
+   "duration": 31.67,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 9.2,
+     "text": "Nous commençons depuis l'orbite terrestre ce tour où nous rendrons visite aux ambassadeurs de l'humanité dans l'espace : devant vous, la Station spatiale internationale."
+    },
+    {
+     "start": 9.2,
+     "end": 18.33,
+     "text": "À quatre cents kilomètres d'altitude, elle tourne à vingt-huit mille kilomètres à l'heure et fait le tour de la Terre en quatre-vingt-dix minutes ; voici ce tour, en accéléré."
+    },
+    {
+     "start": 18.33,
+     "end": 21.23,
+     "text": "Les astronautes voient seize levers de soleil par jour."
+    },
+    {
+     "start": 21.23,
+     "end": 24.81,
+     "text": "Elle a la taille d'un terrain de football et pèse quatre cent vingt tonnes."
+    },
+    {
+     "start": 24.81,
+     "end": 31.67,
+     "text": "Depuis novembre deux mille, des humains y vivent sans interruption ; c'est la plus longue présence continue de l'humanité dans l'espace."
+    }
+   ]
+  },
+  "jwst": {
+   "hash": "c8845179523f",
+   "duration": 34.71,
+   "sentences": [
+    {
+     "start": 0.06,
+     "end": 9.12,
+     "text": "Le télescope spatial James Webb orbite autour du point de Lagrange deux, à l'opposé du Soleil, à un million et demi de kilomètres de la Terre."
+    },
+    {
+     "start": 9.12,
+     "end": 19.59,
+     "text": "Son miroir de six mètres et demi, recouvert d'or, se compose de dix-huit segments hexagonaux et se trouvait replié lors de son lancement, à Noël deux mille vingt et un."
+    },
+    {
+     "start": 19.59,
+     "end": 27.07,
+     "text": "Parce qu'il voit dans l'infrarouge, il est refroidi à moins deux cent trente-trois degrés par un pare-soleil de la taille d'un court de tennis."
+    },
+    {
+     "start": 27.07,
+     "end": 34.71,
+     "text": "Il étudie les premières galaxies de l'univers, l'intérieur des nuages de poussière où naissent les étoiles, et les atmosphères des exoplanètes."
+    }
+   ]
+  },
+  "newhorizons": {
+   "hash": "b96d563006a3",
+   "duration": 33.66,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 8.47,
+     "text": "New Horizons était l'engin spatial le plus rapide à quitter la Terre en deux mille six ; il a parcouru la distance de la Terre à la Lune en neuf heures."
+    },
+    {
+     "start": 8.47,
+     "end": 19.49,
+     "text": "Après un voyage de neuf ans et demi, il est passé près de Pluton en juillet deux mille quinze et a transformé un point flou en un véritable monde, avec ses montagnes, ses glaciers et son cœur."
+    },
+    {
+     "start": 19.49,
+     "end": 29.98,
+     "text": "Puis, en deux mille dix-neuf, il a visité Arrokoth, en forme de bonhomme de neige, dans la ceinture de Kuiper ; c'est l'objet le plus lointain jamais étudié par un engin spatial."
+    },
+    {
+     "start": 29.98,
+     "end": 33.66,
+     "text": "Il fonctionne encore et mesure les limites extérieures du Système solaire."
+    }
+   ]
+  },
+  "parker": {
+   "hash": "09092c178e74",
+   "duration": 40.63,
+   "sentences": [
+    {
+     "start": 0.1,
+     "end": 4.02,
+     "text": "La sonde solaire Parker, le premier engin à toucher le Soleil."
+    },
+    {
+     "start": 4.02,
+     "end": 13.48,
+     "text": "Elle a été lancée en deux mille dix-huit et, en utilisant l'attraction gravitationnelle de Vénus, a resserré son orbite pas à pas ; suivons son orbite vue d'en haut."
+    },
+    {
+     "start": 13.48,
+     "end": 26.39,
+     "text": "En décembre deux mille vingt-quatre, elle s'est approchée à six millions neuf cent mille kilomètres de la surface du Soleil ; à ce moment-là, à six cent quatre-vingt-dix mille kilomètres à l'heure, elle est devenue l'objet le plus rapide fabriqué par l'humain."
+    },
+    {
+     "start": 26.39,
+     "end": 34.69,
+     "text": "Tandis que son bouclier de carbone de onze centimètres résiste à mille quatre cents degrés, les instruments derrière lui restent à température ambiante."
+    },
+    {
+     "start": 34.69,
+     "end": 40.63,
+     "text": "Son but est de comprendre pourquoi l'atmosphère extérieure du Soleil est des centaines de fois plus chaude que sa surface."
+    }
+   ]
+  },
+  "voyager1": {
+   "hash": "2ef32511abf1",
+   "duration": 35.51,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 4.14,
+     "text": "Voyager 1 est l'objet de fabrication humaine le plus lointain."
+    },
+    {
+     "start": 4.14,
+     "end": 12.32,
+     "text": "Il a été lancé en mille neuf cent soixante-dix-sept ; il a visité Jupiter et Saturne, et a renoncé à Pluton pour s'approcher de Titan."
+    },
+    {
+     "start": 12.32,
+     "end": 19.63,
+     "text": "En deux mille douze, en franchissant la frontière du vent solaire, il est devenu le premier engin à entrer dans l'espace interstellaire."
+    },
+    {
+     "start": 19.63,
+     "end": 26.65,
+     "text": "Aujourd'hui, il se trouve à plus de vingt-cinq milliards de kilomètres ; ses signaux mettent plus de vingt-deux heures à nous parvenir."
+    },
+    {
+     "start": 26.65,
+     "end": 35.51,
+     "text": "À son bord se trouve un disque d'or portant des salutations en cinquante-cinq langues et les sons de la Terre : pour ceux qui, peut-être, le trouveront un jour."
+    }
+   ]
+  },
+  "voyager2": {
+   "hash": "df3435316303",
+   "duration": 35.19,
+   "sentences": [
+    {
+     "start": 0.06,
+     "end": 4.92,
+     "text": "Et Voyager Deux, la seule sonde à avoir visité les quatre planètes extérieures."
+    },
+    {
+     "start": 4.92,
+     "end": 13.54,
+     "text": "Elle a été lancée seize jours avant sa sœur, mais sur une trajectoire plus lente, elle est passée près de Jupiter, Saturne, Uranus et Neptune."
+    },
+    {
+     "start": 13.54,
+     "end": 20.77,
+     "text": "La plupart de ce que nous savons sur Uranus et Neptune vient encore de ses survols de mille neuf cent quatre-vingt-six et de quatre-vingt-neuf."
+    },
+    {
+     "start": 20.77,
+     "end": 24.27,
+     "text": "En deux mille dix-huit, elle a atteint l'espace interstellaire."
+    },
+    {
+     "start": 24.27,
+     "end": 35.19,
+     "text": "Les piles au plutonium des deux Voyager s'affaiblissent ; les sondes se tairont dans les années deux mille trente, mais elles continueront de glisser parmi les étoiles pendant des milliards d'années ; notre tour s'achève ici."
+    }
+   ]
+  }
+ }
+}

@@ -21,10 +21,7 @@
         window.addEventListener('unhandledrejection', showStartupError);
       }
     </script>
-    <style>
-      html.reach-mode #loader .loader-text { visibility: hidden; }
-      html.reach-mode.reach-load-error #loader .loader-text { visibility: visible; }
-    </style>
+    <style>html.reach-mode #loader .loader-text{visibility:hidden}html.reach-mode.reach-load-error #loader .loader-text{visibility:visible}</style>
     <!-- Static head text is English for crawlers / link previews (no JS); applyDom() rewrites it
          per locale at runtime using the Turkish source key in data-i18n-content. -->
     <title>Your Eyes In Space — Explore the observable universe in your browser</title>
@@ -41,8 +38,10 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content="Your Eyes In Space" />
     <meta name="twitter:description" data-i18n-content="Gözlemlenebilir evreni gerçek verilerle tarayıcıda gezin." content="Explore the observable universe in your browser, on real data." />
-    <link rel="icon" type="image/png" href="/favicon.png" />
-    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="icon" type="image/png" href="./favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png" />
+    <script type="module" crossorigin src="./assets/index.dev-BgGRqysy.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-Vh6PPnGh.css">
   </head>
   <body>
     <canvas id="scene"></canvas>
@@ -52,7 +51,7 @@
       <!-- Top bar -->
       <header id="topbar">
         <div class="brand">
-          <img class="brand-mark" src="/logo-white.png" alt="Your Eyes In Space" />
+          <img class="brand-mark" src="./logo-white.png" alt="Your Eyes In Space" />
           <span class="brand-name">YOUR EYES IN SPACE</span>
           <span class="brand-version" title="Version">v 0.3</span>
           <span id="brand-sub" class="brand-sub" data-i18n>Güneş Sistemi</span>
@@ -213,7 +212,7 @@
       <section id="accessible-mode" class="accessible-mode" role="dialog" aria-modal="true" aria-labelledby="accessible-title" tabindex="-1" hidden>
         <div class="accessible-card">
           <div class="accessible-brand">
-            <img src="/logo-white.png" alt="" aria-hidden="true" />
+            <img src="./logo-white.png" alt="" aria-hidden="true" />
             <h1 id="accessible-title">YOUR EYES IN SPACE</h1>
           </div>
           <p id="accessible-intro" class="accessible-intro" data-i18n>Her seferinde yeni bir yer keşfedin! Acele yok, kaybedecek bir şey yok.</p>
@@ -375,6 +374,6 @@
       <div class="loader-text" data-i18n>Evren hazırlanıyor…</div>
     </div>
 
-    <script type="module" src="/src/main.ts"></script>
+
   </body>
 </html>

@@ -136,7 +136,15 @@ npm ci
 npm run dev        # http://localhost:5173
 npm run typecheck
 npm run build      # dist/
+npm run build:static # refresh the publishable files at the repository root
 ```
+
+`index.dev.html` and `src/` remain the editable Vite/TypeScript project. The development
+server serves that entry at its usual `/` URL; `npm run build` still produces `dist/index.html`.
+The root `index.html` is generated static HTML: do not edit it or the root `assets/` files
+directly. Edit the source, then run `npm run build:static` before publishing. That command
+copies the runtime data, models, imagery and audio to the root and removes only stale
+compiled files recorded in `.static-assets.json`; unrelated files are preserved.
 
 To rebuild the star catalogue (requires the HYG CSV):
 
@@ -166,9 +174,24 @@ XAI_API_KEY=… node scripts/tts-tours.mjs --lang tr,en     # voice new/changed 
 ## Local build and CI
 
 The application builds to static `dist/` with `npm run build`. The fork's
-`.github/workflows/ci.yml` runs typecheck and build only. No production hosting
-or deployment automation is configured in this checkout. Only the human owner
-may publish branches, tags, releases, or deployments.
+`.github/workflows/ci.yml` runs typecheck and build only.
+
+The repository also contains a generated static site at its root. To publish it
+directly from the existing `main` branch:
+
+1. Run `npm run build:static`.
+2. Publish the updated root `index.html`, `.nojekyll`, `.static-assets.json`, `assets/`,
+   and runtime asset files/directories alongside the preserved source.
+3. In **Settings > Pages**, choose **Deploy from a branch**, **main**, and **/ (root)**.
+
+No Pages Actions workflow, separate publishing branch, or `docs` folder is required.
+The generated site uses relative URLs and can run at
+`https://antable93.github.io/youreyesinspace/` or another static hosting path.
+`.nojekyll` disables Jekyll processing. The owner must enable Pages and verify the
+remote deployment; no publication has been performed by the agent.
+Ordinary development and Reach builds retain their existing base paths, and
+`build:static` refuses to publish a `REACH_PACKAGE=1` build over the explorer.
+Only the human owner may publish branches, tags, releases, or deployments.
 
 ## Architecture (short)
 

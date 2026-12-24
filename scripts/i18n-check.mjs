@@ -12,7 +12,7 @@
  *   - display fields in data files (name/summary/description/desc/tagline/label/title/note/group/credit/
  *     hyperLabel/hostName/text) and `facts: { 'k': 'v' }` objects
  *   - label tables (TYPE_LABELS, CLASS_LABEL, LUM_CLASS_DESC, LANDMARK_KIND_LABEL, GALAXY_TYPE_LABEL)
- *   - `data-i18n*` attributes in index.html
+ *   - `data-i18n*` attributes in index.dev.html
  */
 import { readdirSync, readFileSync, statSync, existsSync } from 'node:fs';
 import { join, relative } from 'node:path';
@@ -177,19 +177,19 @@ for (const file of walk(SRC)) {
   }
 }
 
-/* ------------------------------------------------------------------ index.html */
+/* -------------------------------------------------------------- index.dev.html */
 
-const html = readFileSync(join(ROOT, 'index.html'), 'utf8');
+const html = readFileSync(join(ROOT, 'index.dev.html'), 'utf8');
 const norm = (s) => s.replace(/\s+/g, ' ').trim();
 const decode = (s) => s.replace(/&nbsp;/g, '\u00a0').replace(/&amp;/g, '&').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"');
 let m;
 const reText = /<(\w+)([^>]*)\sdata-i18n(?:="")?(?=[\s>])[^>]*>([^<]*)<\/\1>/g;
-while ((m = reText.exec(html))) add(norm(decode(m[3])), 'index.html', true);
+while ((m = reText.exec(html))) add(norm(decode(m[3])), 'index.dev.html', true);
 // implicit key: `data-i18n-x title="…"`; explicit key (English static content): `data-i18n-x="<Turkish key>" …`
 const reAttr = /data-i18n-(title|placeholder|content)(?:="")?\s+(?:title|placeholder|content)="([^"]*)"/g;
-while ((m = reAttr.exec(html))) add(decode(m[2]), 'index.html', true);
+while ((m = reAttr.exec(html))) add(decode(m[2]), 'index.dev.html', true);
 const reAttrKey = /data-i18n-(?:title|placeholder|content)="([^"]+)"/g;
-while ((m = reAttrKey.exec(html))) add(decode(m[1]), 'index.html', true);
+while ((m = reAttrKey.exec(html))) add(decode(m[1]), 'index.dev.html', true);
 // title set from main.ts via _(); meta/og handled above
 
 /* ------------------------------------------------------------------ report */

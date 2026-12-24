@@ -1,0 +1,202 @@
+{
+ "voice": "altair",
+ "locale": "fr",
+ "steps": {
+  "curiosity": {
+   "hash": "1b60188eaed0",
+   "duration": 33.59,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 7.32,
+     "text": "Nous descendons maintenant à la surface : devant vous, Curiosity, un robot d'une tonne, de la taille d'une voiture."
+    },
+    {
+     "start": 7.32,
+     "end": 13.58,
+     "text": "En août deux mille douze, il s'est posé dans le cratère Gale, descendu par des câbles depuis une grue volante."
+    },
+    {
+     "start": 13.58,
+     "end": 19.75,
+     "text": "Il produit son énergie à partir de la chaleur du plutonium, et n'est donc pas affecté par les tempêtes de poussière."
+    },
+    {
+     "start": 19.75,
+     "end": 27.07,
+     "text": "Il a prouvé qu'un lac a autrefois duré des millions d'années au fond du cratère, et il a trouvé les composants chimiques nécessaires à la vie."
+    },
+    {
+     "start": 27.07,
+     "end": 33.59,
+     "text": "Depuis plus de dix ans, il gravit les pentes du mont Sharp et lit, couche après couche, l'histoire climatique de Mars."
+    }
+   ]
+  },
+  "deimos": {
+   "hash": "a000fc17e63b",
+   "duration": 32.31,
+   "sentences": [
+    {
+     "start": 0.1,
+     "end": 6.56,
+     "text": "Déimos, la lune de Mars plus petite et plus lointaine : son diamètre est d'environ douze kilomètres."
+    },
+    {
+     "start": 6.56,
+     "end": 13.14,
+     "text": "Il fait le tour de la planète en trente heures ; vu de la surface de Mars, il ne se distingue pas d'une étoile brillante."
+    },
+    {
+     "start": 13.14,
+     "end": 19.25,
+     "text": "Sa surface est plus lisse que celle de Phobos, car ses cratères sont comblés par une épaisse couche de poussière."
+    },
+    {
+     "start": 19.25,
+     "end": 25.55,
+     "text": "On débat encore pour savoir si les deux lunes sont des astéroïdes capturés ou les vestiges d'une collision géante."
+    },
+    {
+     "start": 25.55,
+     "end": 32.31,
+     "text": "La mission MMX du Japon prélèvera un échantillon sur Phobos et le rapportera sur Terre pour répondre à cette question."
+    }
+   ]
+  },
+  "finale": {
+   "hash": "94dba94fab35",
+   "duration": 31.67,
+   "sentences": [
+    {
+     "start": 0.1,
+     "end": 3.82,
+     "text": "Avant de quitter Mars, regardons encore une fois en arrière."
+    },
+    {
+     "start": 3.82,
+     "end": 9.08,
+     "text": "Aujourd'hui, près d'une douzaine d'engins actifs travaillent en orbite et à sa surface."
+    },
+    {
+     "start": 9.08,
+     "end": 15.66,
+     "text": "Les découvertes sont cohérentes : Mars était autrefois un monde tiède, humide et peut-être habitable."
+    },
+    {
+     "start": 15.66,
+     "end": 23.65,
+     "text": "Lorsqu'elle a perdu son champ magnétique, le vent solaire a balayé son atmosphère dans l'espace, et la planète s'est transformée en un désert froid."
+    },
+    {
+     "start": 23.65,
+     "end": 31.67,
+     "text": "Pourtant, la première planète où l'humanité posera un jour le pied sera très probablement celle-ci ; notre visite de Mars est terminée."
+    }
+   ]
+  },
+  "mars": {
+   "hash": "0f6586211a4d",
+   "duration": 44.79,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 6.54,
+     "text": "Bienvenue dans la visite de Mars ; la Planète rouge, le monde vers lequel l'humanité a envoyé le plus d'engins."
+    },
+    {
+     "start": 6.54,
+     "end": 15.2,
+     "text": "Son jour ressemble beaucoup à celui de la Terre, vingt-quatre heures et trente-sept minutes ; en ce moment, vous regardez une journée martienne en accéléré."
+    },
+    {
+     "start": 15.2,
+     "end": 23.23,
+     "text": "Son atmosphère est très ténue et se compose presque entièrement de dioxyde de carbone ; la température moyenne est de moins soixante degrés."
+    },
+    {
+     "start": 23.23,
+     "end": 31.83,
+     "text": "Le bassin d'Hellas, dans l'hémisphère sud, est la plus grande cicatrice d'impact, large de deux mille trois cents kilomètres et profonde de neuf kilomètres."
+    },
+    {
+     "start": 31.83,
+     "end": 38.57,
+     "text": "À ses pôles se trouvent des calottes de glace d'eau et de glace sèche ; en hiver, un quart de l'atmosphère gèle au pôle."
+    },
+    {
+     "start": 38.57,
+     "end": 44.79,
+     "text": "Les lits de rivières asséchés et les anciens fonds de lacs à sa surface murmurent que Mars était autrefois très différente."
+    }
+   ]
+  },
+  "perseverance": {
+   "hash": "02fe1e5cf783",
+   "duration": 37.75,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 7.18,
+     "text": "Et Perseverance, le robot le plus avancé sur Mars ; il s'est posé dans le cratère Jezero en février deux mille vingt et un."
+    },
+    {
+     "start": 7.18,
+     "end": 12.46,
+     "text": "C'est un ancien delta, où une rivière se jetait dans un lac il y a trois milliards et demi d'années."
+    },
+    {
+     "start": 12.46,
+     "end": 21.87,
+     "text": "Sa mission est de chercher les traces d'une vie microbienne passée, et de remplir des tubes en titane d'échantillons de roche pour les laisser afin qu'une future mission les rapporte sur Terre."
+    },
+    {
+     "start": 21.87,
+     "end": 31.13,
+     "text": "Le petit hélicoptère Ingenuity qu'il a emporté est devenu le premier véhicule à voler sur une autre planète, et a réalisé soixante-douze vols au lieu des cinq prévus."
+    },
+    {
+     "start": 31.13,
+     "end": 37.75,
+     "text": "L'expérience MOXIE, quant à elle, a ouvert la voie aux futurs astronautes en produisant de l'oxygène à partir de l'air de Mars."
+    }
+   ]
+  },
+  "phobos": {
+   "hash": "fefaef1cebcc",
+   "duration": 40.31,
+   "sentences": [
+    {
+     "start": 0.1,
+     "end": 8.04,
+     "text": "Phobos, la plus grande des deux petites lunes de Mars : un rocher en forme de pomme de terre, large de seulement vingt-deux kilomètres."
+    },
+    {
+     "start": 8.04,
+     "end": 13.92,
+     "text": "Il orbite à six mille kilomètres de la planète ; c'est l'orbite lunaire la plus proche dans le Système solaire."
+    },
+    {
+     "start": 13.92,
+     "end": 21.15,
+     "text": "Il est si rapide qu'il fait le tour de Mars en sept heures et trente-neuf minutes ; voici ce tour, vu d'en haut et en accéléré."
+    },
+    {
+     "start": 21.15,
+     "end": 26.03,
+     "text": "Vu de la surface de Mars, il se lève à l'ouest et se couche à l'est quatre heures plus tard."
+    },
+    {
+     "start": 26.03,
+     "end": 35.05,
+     "text": "Il s'abaisse de deux mètres par siècle ; dans environ cinquante millions d'années, soit il s'écrasera sur Mars, soit il se disloquera et formera un anneau."
+    },
+    {
+     "start": 35.05,
+     "end": 40.31,
+     "text": "Le cratère géant Stickney, large de neuf kilomètres, couvre presque la moitié de la lune."
+    }
+   ]
+  }
+ }
+}

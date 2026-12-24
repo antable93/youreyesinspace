@@ -1,5 +1,5 @@
 import { defineConfig } from 'vite';
-import { rmSync } from 'node:fs';
+import { renameSync, rmSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 /**
@@ -9,9 +9,26 @@ import { resolve } from 'node:path';
 const BUILD_ID = process.env.BUILD_ID ?? Date.now().toString(36);
 const reachPackage = process.env.REACH_PACKAGE === '1';
 let reachOutputDir = resolve('dist');
+let htmlOutputDir: string | null = null;
 
 export default defineConfig({
-  plugins: reachPackage ? [{
+  plugins: [{
+    name: 'editable-html-entry',
+    configResolved(config) {
+      htmlOutputDir = config.command === 'build' ? resolve(config.root, config.build.outDir) : null;
+    },
+    configureServer(server) {
+      server.middlewares.use((req, _res, next) => {
+        if (req.url && /^\/(?:index\.html)?(?:\?|$)/.test(req.url)) {
+          req.url = req.url.replace(/^\/(?:index\.html)?/, '/index.dev.html');
+        }
+        next();
+      });
+    },
+    closeBundle() {
+      if (htmlOutputDir) renameSync(resolve(htmlOutputDir, 'index.dev.html'), resolve(htmlOutputDir, 'index.html'));
+    },
+  }, ...(reachPackage ? [{
     name: 'reach-package-brand-cleanup',
     configResolved(config) {
       reachOutputDir = resolve(config.root, config.build.outDir);
@@ -37,7 +54,7 @@ export default defineConfig({
         rmSync(resolve(reachOutputDir, 'models', name), { force: true });
       }
     },
-  }] : [],
+  }] : [])],
   server: {
     port: 5173,
     open: false,
@@ -46,6 +63,9 @@ export default defineConfig({
     __BUILD_ID__: JSON.stringify(BUILD_ID),
   },
   build: {
+    rolldownOptions: {
+      input: resolve('index.dev.html'),
+    },
     target: 'es2022',
     // release build: no source maps (smaller bundle, no source disclosure)
     sourcemap: false,

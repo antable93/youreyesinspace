@@ -1,0 +1,402 @@
+{
+ "voice": "altair",
+ "locale": "tr",
+ "steps": {
+  "earth": {
+   "hash": "11105438d4ac",
+   "duration": 41.91,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 5.5,
+     "text": "Ve işte evimiz: Dünya, evrende yaşam barındırdığını bildiğimiz tek yer."
+    },
+    {
+     "start": 5.5,
+     "end": 11.14,
+     "text": "Yüzeyinin yüzde yetmiş biri sıvı suyla kaplıdır; bu yüzden uzaydan mavi görünür."
+    },
+    {
+     "start": 11.14,
+     "end": 17.8,
+     "text": "Gece tarafına geçelim: şehirlerin ışıkları, yaşayan bir gezegenin uzaydan görülebilen imzasıdır."
+    },
+    {
+     "start": 17.8,
+     "end": 23.81,
+     "text": "Güçlü manyetik alanı bizi Güneş rüzgârından korur, ozon tabakası morötesi ışınları süzer."
+    },
+    {
+     "start": 23.81,
+     "end": 32.97,
+     "text": "Bin dokuz yüz yetmiş ikide Apollo on yedi mürettebatının çektiği bu fotoğraf, Mavi Bilye, tarihin en çok çoğaltılan görüntülerinden biri oldu."
+    },
+    {
+     "start": 32.97,
+     "end": 41.91,
+     "text": "Ay'ın kütle çekimi ise eksen eğikliğini sabit tutarak mevsimlerin düzenli olmasını sağlar; şimdi geri çekilip onun bir aylık turunu izleyelim."
+    }
+   ]
+  },
+  "jupiter": {
+   "hash": "876d41605a48",
+   "duration": 39.03,
+   "sentences": [
+    {
+     "start": 0.1,
+     "end": 6.34,
+     "text": "Jüpiter, gezegenlerin kralı: kütlesi diğer tüm gezegenlerin toplamının iki buçuk katıdır."
+    },
+    {
+     "start": 6.34,
+     "end": 12.92,
+     "text": "Yanına gerçek ölçekli bir Dünya koyduğumuzda fark çarpıcıdır: içine bin üç yüz Dünya sığar."
+    },
+    {
+     "start": 12.92,
+     "end": 19.67,
+     "text": "Yüzeyi yoktur; gördüğünüz renkli şeritler, hidrojen ve helyum atmosferindeki dev bulut kuşaklarıdır."
+    },
+    {
+     "start": 19.67,
+     "end": 25.31,
+     "text": "Büyük Kırmızı Leke, en az üç yüz elli yıldır süren ve Dünya'dan daha büyük bir fırtınadır."
+    },
+    {
+     "start": 25.31,
+     "end": 31.55,
+     "text": "Bu devin günü yalnızca on saat sürer; şu anda bir Jüpiter gününü hızlandırılmış izliyorsunuz."
+    },
+    {
+     "start": 31.55,
+     "end": 39.03,
+     "text": "Etrafında bilinen doksan beşten fazla ay döner; dördünü bin altı yüz onda Galileo, küçük teleskobuyla keşfetti."
+    }
+   ]
+  },
+  "mars": {
+   "hash": "8404b6febc66",
+   "duration": 43.83,
+   "sentences": [
+    {
+     "start": 0.06,
+     "end": 4.68,
+     "text": "Kızıl Gezegen Mars, rengini yüzeyindeki paslanmış demirden alır."
+    },
+    {
+     "start": 4.68,
+     "end": 12.54,
+     "text": "Çapı Dünya'nın yarısı kadardır; ama kara alanı neredeyse Dünya'nın tüm karalarına eşittir, çünkü okyanusu yoktur."
+    },
+    {
+     "start": 12.54,
+     "end": 21.56,
+     "text": "Güneş Sistemi'nin en büyük yanardağına ev sahipliği yapar: yirmi iki kilometre yüksekliğindeki Olympus Mons, Everest'in iki buçuk katıdır."
+    },
+    {
+     "start": 21.56,
+     "end": 29.09,
+     "text": "Dört bin kilometre uzunluğundaki Valles Marineris kanyonu ise Amerika kıtasını baştan başa geçecek kadar uzundur."
+    },
+    {
+     "start": 29.09,
+     "end": 37.23,
+     "text": "Milyarlarca yıl önce yüzeyinde nehirler ve göller vardı; bugün bu suyun izlerini Curiosity ve Perseverance gibi robotlar arıyor."
+    },
+    {
+     "start": 37.23,
+     "end": 43.83,
+     "text": "Günü bizimkine çok benzer, yirmi dört saat otuz yedi dakika; yılı ise altı yüz seksen yedi gün sürer."
+    }
+   ]
+  },
+  "mercury": {
+   "hash": "cad535e91bdf",
+   "duration": 45.43,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 4.86,
+     "text": "İlk durağımız Merkür: en küçük gezegen ve Güneş'e en yakın olanı."
+    },
+    {
+     "start": 4.86,
+     "end": 12.06,
+     "text": "Güneş'in etrafındaki bir turu yalnızca seksen sekiz gün sürer; şu anda o turu hızlandırılmış olarak izliyorsunuz."
+    },
+    {
+     "start": 12.06,
+     "end": 18.46,
+     "text": "Buna karşılık kendi etrafında çok yavaş döner: bir Merkür günü, iki Merkür yılı sürer."
+    },
+    {
+     "start": 18.46,
+     "end": 27.35,
+     "text": "Atmosferi yok denecek kadar incedir; bu yüzden gündüz tarafı dört yüz otuz dereceye çıkarken gece tarafı eksi yüz seksen dereceye düşer."
+    },
+    {
+     "start": 27.35,
+     "end": 38.61,
+     "text": "Kuzey yarım küredeki Caloris Havzası, bin beş yüz kilometre genişliğinde dev bir çarpma izidir; onu oluşturan çarpışma gezegenin tam karşı tarafında bile tepeler yükseltmiştir."
+    },
+    {
+     "start": 38.61,
+     "end": 45.43,
+     "text": "Şu anda Avrupa ve Japonya'nın ortak aracı BepiColombo, Merkür'ün yörüngesine girmek üzere ona doğru yol alıyor."
+    }
+   ]
+  },
+  "moon": {
+   "hash": "ad92beb63333",
+   "duration": 45.11,
+   "sentences": [
+    {
+     "start": 0.1,
+     "end": 5.84,
+     "text": "Ay, Dünya'nın tek doğal uydusu ve insanların ayak bastığı tek başka gök cismi."
+    },
+    {
+     "start": 5.84,
+     "end": 12.26,
+     "text": "Dünya'nın yanında ne kadar küçük olduğuna bakın: çapı Dünya'nınkinin yalnızca dörtte biri kadardır."
+    },
+    {
+     "start": 12.26,
+     "end": 21.44,
+     "text": "Bin dokuz yüz altmış dokuzda Apollo on bir, Sükûnet Denizi'ne indi; Neil Armstrong ve Buzz Aldrin yüzeyde iki buçuk saat yürüdü."
+    },
+    {
+     "start": 21.44,
+     "end": 28.67,
+     "text": "Bin dokuz yüz yetmiş ikiye kadar toplam on iki astronot Ay'da yürüdü ve üç yüz seksen iki kilogram kaya getirdi."
+    },
+    {
+     "start": 28.67,
+     "end": 37.25,
+     "text": "Güneydeki parlak ışınlı Tycho Krateri, yüz sekiz milyon yıl önceki bir çarpışmanın izidir; ışınları binlerce kilometre uzanır."
+    },
+    {
+     "start": 37.25,
+     "end": 45.11,
+     "text": "Ay bize hep aynı yüzünü gösterir, çünkü dönüşü yörüngesine kilitlenmiştir; her yıl yaklaşık dört santimetre bizden uzaklaşır."
+    }
+   ]
+  },
+  "neptune": {
+   "hash": "e1ca629542bc",
+   "duration": 41.91,
+   "sentences": [
+    {
+     "start": 0.1,
+     "end": 5.8,
+     "text": "Neptün, Güneş'ten en uzak gezegen; teleskopla değil, kâğıt üzerinde keşfedildi."
+    },
+    {
+     "start": 5.8,
+     "end": 13.54,
+     "text": "Uranüs'ün yörüngesindeki sapmaları inceleyen matematikçiler yerini hesapladı ve bin sekiz yüz kırk altıda tam orada bulundu."
+    },
+    {
+     "start": 13.54,
+     "end": 19.82,
+     "text": "Güneş etrafındaki bir turu yüz altmış beş yıl sürer; keşfinden bu yana yalnızca bir tur tamamladı."
+    },
+    {
+     "start": 19.82,
+     "end": 26.17,
+     "text": "Rüzgârları saatte iki bin yüz kilometreyi aşar; bunlar Güneş Sistemi'ndeki en hızlı rüzgârlardır."
+    },
+    {
+     "start": 26.17,
+     "end": 33.87,
+     "text": "Voyager İki bin dokuz yüz seksen dokuzda yanından geçtiğinde Dünya büyüklüğünde bir fırtına gördü: Büyük Karanlık Leke."
+    },
+    {
+     "start": 33.87,
+     "end": 41.91,
+     "text": "Büyük ayı Triton ters yönde döner; muhtemelen yakalanmış bir Kuiper Kuşağı cismidir ve bir gün parçalanıp bir halkaya dönüşecek."
+    }
+   ]
+  },
+  "pluto": {
+   "hash": "4504c4147e10",
+   "duration": 37.75,
+   "sentences": [
+    {
+     "start": 0.1,
+     "end": 7.18,
+     "text": "Son durağımız Plüton; bin dokuz yüz otuzda keşfedildi ve iki bin altıya kadar dokuzuncu gezegen sayıldı."
+    },
+    {
+     "start": 7.18,
+     "end": 12.24,
+     "text": "Aslında Ay'ımızdan bile küçüktür: yan yana koyduğumuzda bu açıkça görülür."
+    },
+    {
+     "start": 12.24,
+     "end": 17.64,
+     "text": "İki bin on beşte New Horizons yanından geçene kadar bulanık bir noktadan ibaretti."
+    },
+    {
+     "start": 17.64,
+     "end": 26.33,
+     "text": "Araç, yüzeyinde dev bir kalp şekli, azot buzulları ve su buzundan dağlar buldu; yüzey sıcaklığı eksi iki yüz otuz derecedir."
+    },
+    {
+     "start": 26.33,
+     "end": 34.29,
+     "text": "Uydusu Charon o kadar büyüktür ki ikisi birlikte, aralarındaki boşlukta kalan ortak bir kütle merkezi etrafında döner."
+    },
+    {
+     "start": 34.29,
+     "end": 37.75,
+     "text": "Güneş Sistemi turumuz burada bitiyor; iyi yolculuklar."
+    }
+   ]
+  },
+  "saturn": {
+   "hash": "f016927e87d7",
+   "duration": 35.19,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 4.08,
+     "text": "Satürn, hiç şüphesiz Güneş Sistemi'nin en zarif gezegeni."
+    },
+    {
+     "start": 4.08,
+     "end": 9.98,
+     "text": "Halkaları çoğunlukla su buzundan oluşur ve genişlikleri iki yüz seksen bin kilometreyi bulur."
+    },
+    {
+     "start": 9.98,
+     "end": 17.14,
+     "text": "Ama tam kenarından baktığımızda neredeyse kaybolurlar: kalınlıkları çoğu yerde yalnızca on metre kadardır."
+    },
+    {
+     "start": 17.14,
+     "end": 22.87,
+     "text": "Gezegenin kendisi o kadar hafiftir ki yeterince büyük bir okyanusa koysanız yüzerdi."
+    },
+    {
+     "start": 22.87,
+     "end": 28.25,
+     "text": "Kuzey kutbunda, her kenarı Dünya kadar olan gizemli bir altıgen fırtına döner."
+    },
+    {
+     "start": 28.25,
+     "end": 35.19,
+     "text": "Cassini aracı on üç yıl boyunca bu sistemi inceledi ve iki bin on yedide görevini gezegenin atmosferine dalarak tamamladı."
+    }
+   ]
+  },
+  "sun": {
+   "hash": "be92bbf8617f",
+   "duration": 47.03,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 6.28,
+     "text": "Güneş Sistemi turuna hoş geldiniz; yolculuğumuz her şeyin merkezinden, Güneş'ten başlıyor."
+    },
+    {
+     "start": 6.28,
+     "end": 13.76,
+     "text": "Dört buçuk milyar yaşındaki bu yıldız, sistemdeki toplam kütlenin yüzde doksan dokuz virgül sekizini tek başına taşır."
+    },
+    {
+     "start": 13.76,
+     "end": 25.11,
+     "text": "Ne kadar büyük olduğunu görmek için yanına gerçek ölçekli bir Dünya koyalım: çapı boyunca yan yana yüz dokuz Dünya dizilir, içine ise bir milyon üç yüz bin tanesi sığar."
+    },
+    {
+     "start": 25.11,
+     "end": 33.81,
+     "text": "Yüzeyi beş bin beş yüz derece, çekirdeği on beş milyon derecedir; her saniye altı yüz milyon ton hidrojeni helyuma dönüştürür."
+    },
+    {
+     "start": 33.81,
+     "end": 41.93,
+     "text": "Şimdi geri çekilelim ve ışığın yolculuğunu izleyelim: Güneş'ten çıkan ışık, Dünya'ya sekiz dakika yirmi saniyede ulaşır."
+    },
+    {
+     "start": 41.93,
+     "end": 47.03,
+     "text": "Yani Güneş'e her baktığınızda, aslında sekiz dakika önceki hâlini görürsünüz."
+    }
+   ]
+  },
+  "uranus": {
+   "hash": "d27222610448",
+   "duration": 38.07,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 5,
+     "text": "Uranüs, yan yatmış gezegen: ekseni doksan sekiz derece eğiktir."
+    },
+    {
+     "start": 5,
+     "end": 11.56,
+     "text": "Yani Güneş'in etrafında adeta yuvarlanarak döner; seksen dört yıllık bir turunu yukarıdan izleyelim."
+    },
+    {
+     "start": 11.56,
+     "end": 16.7,
+     "text": "Bu yüzden kutupları kırk iki yıl boyunca gündüz, kırk iki yıl boyunca gece yaşar."
+    },
+    {
+     "start": 16.7,
+     "end": 23.83,
+     "text": "Metan gazı kırmızı ışığı soğurduğu için mavi-yeşil görünür ve onun da ince, koyu halkaları vardır."
+    },
+    {
+     "start": 23.83,
+     "end": 31.85,
+     "text": "Bin yedi yüz seksen birde William Herschel'in teleskopla keşfettiği ilk gezegendir; yakından yalnızca Voyager İki gördü."
+    },
+    {
+     "start": 31.85,
+     "end": 38.07,
+     "text": "James Webb Teleskobu ise iki bin yirmi üçte halkalarını ve kutup başlığını bu netlikte görüntüledi."
+    }
+   ]
+  },
+  "venus": {
+   "hash": "27256f5a6357",
+   "duration": 44.47,
+   "sentences": [
+    {
+     "start": 0.1,
+     "end": 6.42,
+     "text": "Venüs, boyutuyla Dünya'nın ikizi sayılır; yan yana koyduğumuzda fark neredeyse görünmez."
+    },
+    {
+     "start": 6.42,
+     "end": 13.86,
+     "text": "Ama benzerlik burada biter: şu anda gördüğünüz sülfürik asit bulutları, altındaki dünyayı tamamen gizler."
+    },
+    {
+     "start": 13.86,
+     "end": 25.49,
+     "text": "Bulutları kaldıralım: altta, kalın karbondioksit atmosferinin sera etkisiyle dört yüz altmış beş dereceye ısınmış ve basıncı Dünya'nın doksan iki katı olan bir cehennem var."
+    },
+    {
+     "start": 25.49,
+     "end": 31.65,
+     "text": "Yüzeyde kurşun erir; buradaki en yüksek dağ, on bir kilometrelik Maxwell Dağları'dır."
+    },
+    {
+     "start": 31.65,
+     "end": 39.17,
+     "text": "Bu yüzeyi yalnızca radar görebildi; Sovyet Venera araçları ise inişten sonra en fazla iki saat dayanabildi."
+    },
+    {
+     "start": 39.17,
+     "end": 44.47,
+     "text": "Venüs ayrıca ters yönde ve çok yavaş döner: bir günü, bir yılından daha uzundur."
+    }
+   ]
+  }
+ }
+}

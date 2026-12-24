@@ -1,0 +1,380 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="theme-color" content="#090b0f" />
+    <script>
+      if (new URLSearchParams(location.search).get('reach') === '1') {
+        document.documentElement.classList.add('reach-mode');
+        const showStartupError = (event) => {
+          if (document.getElementById('loader')?.classList.contains('done')) return;
+          if (event.type === 'error' && !(event instanceof ErrorEvent) && !(event.target instanceof HTMLScriptElement)) return;
+          const text = document.querySelector('#loader .loader-text');
+          if (text) text.textContent = 'The Reach could not start. Check the application log for details.';
+          document.documentElement.classList.add('reach-load-error');
+        };
+        window.addEventListener('error', showStartupError, true);
+        window.addEventListener('unhandledrejection', showStartupError);
+      }
+    </script>
+    <style>
+      html.reach-mode #loader .loader-text { visibility: hidden; }
+      html.reach-mode.reach-load-error #loader .loader-text { visibility: visible; }
+    </style>
+    <!-- Static head text is English for crawlers / link previews (no JS); applyDom() rewrites it
+         per locale at runtime using the Turkish source key in data-i18n-content. -->
+    <title>Your Eyes In Space — Explore the observable universe in your browser</title>
+    <meta name="description" data-i18n-content="Güneş Sistemi'nden gözlemlenebilir evrenin sınırına: 109 000 gerçek yıldız, 55 galaksi, 14 kara delik, NASA uydu görüntüleri ve uzay araçları. NASA/JPL, ESA Hipparcos, Gaia, NED ve SIMBAD verileriyle, tarayıcıda, açık kaynak." content="From the Solar System to the edge of the observable universe: 109,000 real stars, 55 galaxies, 14 black holes, NASA satellite imagery and spacecraft. Built on NASA/JPL, ESA Hipparcos, Gaia, NED and SIMBAD data — in the browser, open source." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Your Eyes In Space" />
+    <meta property="og:title" data-i18n-content="Your Eyes In Space — Gözlemlenebilir evreni tarayıcıda gez" content="Your Eyes In Space — Explore the observable universe in your browser" />
+    <meta property="og:description" data-i18n-content="Dünya'dan Andromeda'ya, Sagittarius A* kara deliğinden Tarantula Bulutsusu'na gerçek verilerle uçun. Kurulum yok, açık kaynak." content="Fly from Earth to Andromeda, from the black hole Sagittarius A* to the Tarantula Nebula, on real data. No install, open source." />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:locale:alternate" content="tr_TR" />
+    <meta property="og:locale:alternate" content="de_DE" />
+    <meta property="og:locale:alternate" content="es_ES" />
+    <meta property="og:locale:alternate" content="fr_FR" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Your Eyes In Space" />
+    <meta name="twitter:description" data-i18n-content="Gözlemlenebilir evreni gerçek verilerle tarayıcıda gezin." content="Explore the observable universe in your browser, on real data." />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+    <canvas id="overlay"></canvas>
+
+    <div id="ui">
+      <!-- Top bar -->
+      <header id="topbar">
+        <div class="brand">
+          <img class="brand-mark" src="/logo-white.png" alt="Your Eyes In Space" />
+          <span class="brand-name">YOUR EYES IN SPACE</span>
+          <span class="brand-version" title="Version">v 0.3</span>
+          <span id="brand-sub" class="brand-sub" data-i18n>Güneş Sistemi</span>
+        </div>
+        <div id="search" class="panel-inline">
+          <input id="search-input" type="search" data-i18n-placeholder placeholder="Ara… (Titan, Sirius, Andromeda)" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" enterkeyhint="go" />
+          <ul id="search-results" hidden></ul>
+        </div>
+        <div class="topbar-right">
+          <div id="places" class="dropdown">
+            <button id="btn-places" class="text-btn" data-i18n-title title="Seçili hedefe otomatik uçuş" aria-haspopup="listbox" aria-expanded="false"><span class="long" data-i18n>Görmeye değecek yerler</span><span class="short" data-i18n>Yerler</span><svg class="caret" viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5 5 6.5 8 3.5" /></svg></button>
+            <div id="places-menu" class="dropdown-menu" role="listbox" hidden></div>
+          </div>
+          <button id="btn-tours" class="text-btn" data-i18n data-i18n-title title="Sesli rehberli turlar: kamera uçar, anlatıcı anlatır">Turlar</button>
+          <button id="btn-mission" class="text-btn" data-i18n data-i18n-title title="Görev planlayıcı: gerçek ya da hayali bir araçla rota hesapla, fırlat, canlı izle (U)">Görev</button>
+          <button id="btn-roam" class="text-btn" data-i18n data-i18n-title title="Serbest dolaşım: fare ile bak, WASD ile uç (V)">Serbest dolaşım</button>
+          <button id="btn-help" class="icon-btn" data-i18n-title title="Yardım (F1)">?</button>
+          <button id="btn-settings" class="icon-btn" data-i18n-title title="Ayarlar" aria-label="Settings"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 4h14M1 8h14M1 12h14" /><path d="M10 2.5v3M5 6.5v3M11 10.5v3" /></svg></button>
+        </div>
+      </header>
+
+      <!-- Left: info panel -->
+      <aside id="info" class="panel" hidden>
+        <div class="info-head">
+          <div>
+            <div id="info-type" class="info-type"></div>
+            <h2 id="info-name"></h2>
+            <div id="info-parent" class="info-parent"></div>
+          </div>
+          <div class="info-head-btns">
+            <button id="info-expand" class="icon-btn small" data-i18n-title title="Ayrıntıları aç/kapat">⌄</button>
+            <button id="info-close" class="icon-btn small" data-i18n-title title="Kapat (Esc)">✕</button>
+          </div>
+        </div>
+        <div class="info-actions seg">
+          <button id="act-goto" data-i18n data-i18n-title title="Nesneye uç (G)">Git</button>
+          <button id="act-center" data-i18n data-i18n-title title="Nesneye bak (C)">Ortala</button>
+          <button id="act-follow" data-i18n data-i18n-title title="Yörünge/takip modu (F)">Takip</button>
+          <button id="act-land" data-i18n data-i18n-title title="Katı yüzeye in / yüzeyden kalk" hidden>İniş</button>
+        </div>
+        <dl id="info-body" class="info-grid"></dl>
+        <p id="info-desc" class="info-desc"></p>
+      </aside>
+
+      <!-- Right: settings -->
+      <aside id="settings" class="panel" hidden>
+        <div class="panel-title" data-i18n>Ayarlar</div>
+        <div id="settings-body"></div>
+      </aside>
+
+      <!-- Right: mission planner -->
+      <aside id="mission" class="panel" hidden>
+        <div class="panel-title"><span data-i18n>Görev Planlayıcı</span> <button id="mission-close" class="icon-btn small" data-i18n-title title="Kapat">✕</button></div>
+        <div class="m-form">
+          <label class="m-row"><span data-i18n>Kalkış</span><select id="m-origin"></select></label>
+          <label class="m-row"><span data-i18n>Hedef</span><select id="m-target"></select></label>
+          <div class="m-row m-sub"><button id="m-use-selected" class="small-btn" data-i18n data-i18n-title title="Sahnede seçili nesneyi hedef yap">Seçili nesneyi hedef yap</button></div>
+          <label class="m-row"><span data-i18n>Araç</span><select id="m-ship"></select></label>
+          <div id="m-ship-info" class="m-info muted"></div>
+          <div class="m-row"><span data-i18n>Kalkış zamanı</span><span id="m-depart" class="m-val" data-i18n-title title="Simülasyon saati – alt bardan değiştirin">—</span></div>
+          <label class="m-row" id="m-window-row"><span data-i18n>Kalkış penceresi</span>
+            <select id="m-window">
+              <option value="0" data-i18n>Hemen (sabit)</option>
+              <option value="180" data-i18n>6 ay içinde en iyi</option>
+              <option value="365" data-i18n>1 yıl içinde en iyi</option>
+              <option value="800" data-i18n>26 ay içinde en iyi</option>
+              <option value="1500" data-i18n>4 yıl içinde en iyi</option>
+            </select>
+          </label>
+          <label class="m-row" id="m-flyby-row"><span data-i18n>Sapan (slingshot)</span><select id="m-flyby"></select></label>
+          <label class="m-row" id="m-speed-row"><span data-i18n>Sürüş</span><select id="m-speed"></select></label>
+          <label class="m-row" id="m-arrival-row"><span data-i18n>Varış</span>
+            <select id="m-arrival"><option value="orbit" data-i18n>Yörüngeye gir</option><option value="flyby" data-i18n>Yakın geçiş</option></select>
+          </label>
+          <label class="m-row" id="m-opt-row"><span data-i18n>Öncelik</span>
+            <select id="m-opt"><option value="dv" data-i18n>En az Δv</option><option value="time" data-i18n>En hızlı (bütçe içinde)</option></select>
+          </label>
+          <label class="m-row"><span data-i18n>İzleme hızı</span>
+            <select id="m-fit" data-i18n-title title="Fırlatınca simülasyon zamanı yolculuk bu kadar sürecek şekilde hızlandırılır">
+              <option value="0" data-i18n>Gerçek zaman (1×)</option>
+              <option value="60" selected data-i18n>Yolculuk ≈ 1 dakika</option>
+              <option value="180" data-i18n>Yolculuk ≈ 3 dakika</option>
+              <option value="600" data-i18n>Yolculuk ≈ 10 dakika</option>
+            </select>
+          </label>
+          <div class="m-actions"><button id="m-compute" data-i18n>Hesapla</button><button id="m-launch" class="primary" disabled data-i18n>Fırlat ve izle</button></div>
+        </div>
+        <div id="m-result" class="m-result" hidden></div>
+        <div id="m-active" class="m-active"></div>
+      </aside>
+
+      <!-- Right: guided tours -->
+      <aside id="tours" class="panel" hidden>
+        <div class="panel-title"><span data-i18n>Rehberli Turlar</span> <button id="tours-close" class="icon-btn small" data-i18n-title title="Kapat">✕</button></div>
+        <p class="tours-intro" data-i18n>Bir konu seçin: kamera gök cisimlerine uçar, anlatıcı onları sırayla anlatır. Sürükleyerek etrafa bakabilirsiniz; tur devam eder.</p>
+        <div id="tours-list" class="tours-list"></div>
+      </aside>
+
+      <!-- Bottom-centre: tour playback -->
+      <div id="tour-bar" class="tour-bar" hidden>
+        <div class="tour-head">
+          <span id="tour-title" class="tour-title"></span>
+          <span id="tour-step" class="tour-step"></span>
+        </div>
+        <div id="tour-subtitle" class="tour-subtitle"></div>
+        <div id="tour-status" class="tour-status" role="status"></div>
+        <div id="tour-audio-status" class="tour-status" role="status"></div>
+        <div class="tour-progress"><div id="tour-progress-fill"></div></div>
+        <div class="tour-controls">
+          <span class="seg">
+            <button id="tour-prev" data-i18n>Önceki cümle</button>
+            <button id="tour-repeat" data-i18n>Cümleyi tekrarla</button>
+            <button id="tour-pause" data-i18n-title title="Duraklat / sürdür">❚❚</button>
+            <button id="tour-next" data-i18n>Tura devam et</button>
+          </span>
+          <button id="tour-stop" class="tour-stop" data-i18n data-i18n-title title="Turu bitir">Bitir</button>
+        </div>
+      </div>
+
+      <!-- Top-right: tour inset (photograph / trivia card) -->
+      <figure id="tour-card" class="tour-card" aria-live="polite">
+        <img id="tour-card-img" alt="" hidden />
+        <figcaption>
+          <div id="tour-card-title" class="tour-card-title"></div>
+          <div id="tour-card-big" class="tour-card-big"></div>
+          <div id="tour-card-text" class="tour-card-text"></div>
+          <div id="tour-card-source" class="tour-card-source"></div>
+        </figcaption>
+      </figure>
+
+      <!-- Bottom: time & nav -->
+      <footer id="bottombar">
+        <div class="time-block">
+          <div id="time-date" class="time-date">—</div>
+          <div class="time-controls">
+            <span class="seg">
+              <button id="t-rev" data-i18n-title title="Geri hızlandır (J)">◀&#xFE0E;◀&#xFE0E;</button>
+              <button id="t-slow" data-i18n-title title="Yavaşlat">−</button>
+              <button id="t-pause" data-i18n-title title="Duraklat (K)">❚❚</button>
+              <button id="t-fast" data-i18n-title title="Hızlandır">+</button>
+              <button id="t-fwd" data-i18n-title title="İleri hızlandır (L)">▶&#xFE0E;▶&#xFE0E;</button>
+            </span>
+            <button id="t-now" data-i18n data-i18n-title title="Gerçek zamana dön (\\)">Şimdi</button>
+            <span id="time-rate" class="time-rate">1×</span>
+          </div>
+        </div>
+        <div class="nav-block">
+          <div class="nav-row"><span class="k" data-i18n>Mod</span><span id="nav-mode" data-i18n>Serbest</span></div>
+          <div class="nav-row"><span class="k" data-i18n>Referans</span><span id="nav-ref">—</span></div>
+          <div class="nav-row"><span class="k" data-i18n>Hız</span><span id="nav-speed">—</span></div>
+          <div class="nav-row"><span class="k" data-i18n>Yükseklik</span><span id="nav-alt">—</span></div>
+          <div class="nav-row"><span class="k">FPS</span><span id="nav-fps">—</span></div>
+        </div>
+      </footer>
+      <div id="imagery-credit" hidden></div>
+      <a id="copyright" href="https://github.com/berkcomba/youreyesinspace" target="_blank" rel="noopener noreferrer" data-i18n>© 2026 BigBrains · Açık kaynak (MIT)</a>
+
+      <section id="accessible-mode" class="accessible-mode" role="dialog" aria-modal="true" aria-labelledby="accessible-title" tabindex="-1" hidden>
+        <div class="accessible-card">
+          <div class="accessible-brand">
+            <img src="/logo-white.png" alt="" aria-hidden="true" />
+            <h1 id="accessible-title">YOUR EYES IN SPACE</h1>
+          </div>
+          <p id="accessible-intro" class="accessible-intro" data-i18n>Her seferinde yeni bir yer keşfedin! Acele yok, kaybedecek bir şey yok.</p>
+          <p class="accessible-switch-hint"><kbd>Space</kbd> <span id="accessible-space-hint">sonraki seçeneğe geç</span> <span aria-hidden="true">·</span> <kbd>Enter</kbd> <span data-i18n>seç</span></p>
+
+          <div id="accessible-audio" class="accessible-list" hidden>
+            <h2 class="accessible-section-title" data-i18n>Ses ister misiniz?</h2>
+            <button class="accessible-choice tone-green" data-access-choice data-action="audio-on">
+              <span data-i18n>Sesli</span>
+            </button>
+            <button class="accessible-choice tone-blue" data-access-choice data-action="audio-off">
+              <span data-i18n>Sessiz</span>
+            </button>
+          </div>
+          <div id="accessible-menu" class="accessible-list" hidden>
+            <button class="accessible-choice tone-green" data-access-choice data-action="continue">
+              <span class="accessible-choice-icon" aria-hidden="true">→</span><span id="accessible-continue-label" data-i18n>Keşfetmeye Başla</span>
+            </button>
+            <button class="accessible-choice tone-orange" data-access-choice data-action="tours">
+              <span class="accessible-choice-icon" aria-hidden="true">♪</span><span data-i18n>Rehberli Turlar</span>
+            </button>
+            <button class="accessible-choice tone-teal" data-access-choice data-action="toggle-speech">
+              <span data-i18n>Konuşan Etiketler</span> <span class="accessible-value" id="accessible-speech-value"></span>
+            </button>
+            <button class="accessible-choice tone-blue" data-access-choice data-action="toggle-autoscan">
+              <span data-i18n>Otomatik Tarama</span> <span class="accessible-value" id="accessible-autoscan-value"></span>
+            </button>
+            <button class="accessible-choice tone-green" data-access-choice data-action="toggle-motion">
+              <span data-i18n>Sakin Hareket</span> <span class="accessible-value" id="accessible-motion-value"></span>
+            </button>
+            <button class="accessible-choice tone-plum" data-access-choice data-action="cycle-speed">
+              <span data-i18n>Tarama Hızı</span> <span class="accessible-value" id="accessible-speed-value"></span>
+            </button>
+          </div>
+          <div id="accessible-tours" class="accessible-list" hidden>
+            <h2 id="accessible-tours-title" class="accessible-section-title" data-i18n>Rehberli Turlar</h2>
+            <div id="accessible-tours-list" class="accessible-list"></div>
+            <button id="accessible-tours-next-page" class="accessible-choice tone-blue" data-access-choice data-action="tours-next-page" hidden>
+              <span class="accessible-choice-icon" aria-hidden="true">→</span><span data-i18n>Sonraki Sayfa</span>
+            </button>
+            <button id="accessible-tours-prev-page" class="accessible-choice tone-blue" data-access-choice data-action="tours-prev-page" hidden>
+              <span class="accessible-choice-icon" aria-hidden="true">←</span><span data-i18n>Önceki Sayfa</span>
+            </button>
+            <button class="accessible-choice tone-slate" data-access-choice data-action="back">
+              <span class="accessible-choice-icon" aria-hidden="true">←</span><span data-i18n>Ana Menüye Dön</span>
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <div id="accessible-details" hidden>
+        <div id="accessible-object-label" class="accessible-object-label" hidden>
+          <div id="accessible-detail-title" class="accessible-object-name"></div>
+          <div id="accessible-detail-type" class="accessible-object-type"></div>
+        </div>
+        <section id="accessible-description" class="tour-bar accessible-details-bar" aria-labelledby="accessible-detail-title" tabindex="0" hidden>
+          <p id="accessible-detail-description" class="tour-subtitle" hidden></p>
+        </section>
+      </div>
+
+      <nav id="accessible-dock" class="accessible-dock" aria-label="Easy Explore controls" hidden>
+        <button id="accessible-previous" class="accessible-dock-button tone-slate" data-access-choice data-action="previous-place" disabled>
+          <span aria-hidden="true">←</span><span data-i18n>Önceki Yer</span>
+        </button>
+        <button class="accessible-dock-button tone-green" data-access-choice data-action="next-place">
+          <span aria-hidden="true">◎</span><span data-i18n>Sonraki Yer</span>
+        </button>
+        <button id="accessible-read" class="accessible-dock-button tone-teal" data-access-choice data-action="read" aria-controls="accessible-description" aria-expanded="false">
+          <span aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 6.5C9.5 4.5 6 4 3 5v13c3-1 6-.5 9 1.5 3-2 6-2.5 9-1.5V5c-3-1-6-.5-9 1.5Zm0 0v13"/></svg></span><span data-i18n>Daha Fazla Öğren</span>
+        </button>
+        <button id="accessible-land" class="accessible-dock-button tone-orange" data-access-choice data-action="land" disabled>
+          <span aria-hidden="true">↓</span><span id="accessible-land-label" data-i18n>Yüzeye İn</span>
+        </button>
+        <button id="accessible-pause" class="accessible-dock-button tone-blue" data-access-choice data-action="pause">
+          <span id="accessible-pause-icon" aria-hidden="true">Ⅱ</span><span id="accessible-pause-label" data-i18n>Duraklat</span>
+        </button>
+        <button class="accessible-dock-button tone-plum" data-access-choice data-action="menu">
+          <span aria-hidden="true">☰</span><span data-i18n>Menü</span>
+        </button>
+      </nav>
+      <nav id="accessible-tour-dock" class="accessible-dock accessible-tour-dock" aria-label="Guided tour controls" hidden>
+        <button id="accessible-tour-next" class="accessible-dock-button tone-green" data-access-choice data-action="tour-next">
+          <span aria-hidden="true">▶</span><span data-i18n>Tura devam et</span>
+        </button>
+        <button class="accessible-dock-button tone-teal" data-access-choice data-action="tour-repeat">
+          <span aria-hidden="true">↻</span><span data-i18n>Cümleyi tekrarla</span>
+        </button>
+        <button id="accessible-tour-prev" class="accessible-dock-button tone-orange" data-access-choice data-action="tour-prev">
+          <span aria-hidden="true">◀</span><span data-i18n>Önceki cümle</span>
+        </button>
+        <button id="accessible-tour-pause" class="accessible-dock-button tone-blue" data-access-choice data-action="tour-pause">
+          <span aria-hidden="true">Ⅱ</span><span id="accessible-tour-pause-label" data-i18n>Duraklat</span>
+        </button>
+        <button class="accessible-dock-button tone-plum" data-access-choice data-action="tour-stop">
+          <span aria-hidden="true">✕</span><span data-i18n>Turu bitir</span>
+        </button>
+      </nav>
+      <div id="accessible-scan-status"></div>
+      <div id="accessible-live" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+      <!-- Help -->
+      <div id="help" class="modal" hidden>
+        <div class="modal-card">
+          <div class="panel-title"><span data-i18n>Kontroller</span> <button id="help-close" class="icon-btn small" data-i18n-title title="Kapat">✕</button></div>
+          <div class="help-easy">
+            <p data-i18n>Keşfetmeye Başla ile keşfe geçin; Menü ile bu ekrana dönün.</p>
+            <p data-i18n>Manuel taramada Space ile seçenekler arasında ilerleyin ve Enter ile seçin. Otomatik taramayı ana menüden açabilirsiniz.</p>
+            <p data-i18n>Keşif sırasında Sonraki Yer yeni bir hedef seçer; Daha Fazla Öğren açıklamayı açar. Düğmelere doğrudan da dokunabilir veya tıklayabilirsiniz.</p>
+          </div>
+          <div class="help-grid help-touch">
+            <div><kbd data-i18n>Tek parmak</kbd> <span data-i18n>Bak / yörüngede dön</span></div>
+            <div><kbd data-i18n>İki parmak aç-kapa</kbd> <span data-i18n>Yaklaş-uzaklaş (takip) · ileri-geri uç (serbest)</span></div>
+            <div><kbd data-i18n>İki parmak sürükle</kbd> <span data-i18n>Yana / yukarı kay</span></div>
+            <div><kbd data-i18n>Dokun</kbd> <span data-i18n>Seç</span> &nbsp; <kbd data-i18n>Çift dokun</kbd> <span data-i18n>Seç ve git</span></div>
+            <div><kbd data-i18n>Git</kbd> <span data-i18n>Seçili hedefe otopilot</span> &nbsp; <kbd data-i18n>Takip</kbd> <span data-i18n>Yörünge modu</span></div>
+            <div><kbd data-i18n>Ara</kbd> <span data-i18n>ve</span> <kbd data-i18n>Yerler</kbd> <span data-i18n>menüsüyle tek dokunuşla uçuş</span></div>
+            <div><kbd data-i18n>Görev</kbd> <span data-i18n>Rota hesapla, fırlat, aracı canlı izle</span></div>
+          </div>
+          <div class="help-grid help-desktop">
+            <div><kbd data-i18n>Sol tık + sürükle</kbd> <span data-i18n>Bak / yörünge</span></div>
+            <div><kbd>V</kbd> <span data-i18n>Serbest dolaşım (fare kilitli, sürüklemeden bak)</span> &nbsp; <kbd>Esc</kbd> <span data-i18n>Çık</span></div>
+            <div><kbd>W A S D</kbd> <span data-i18n>Hareket</span> &nbsp; <kbd>R F</kbd> <span data-i18n>Yukarı/aşağı</span> &nbsp; <kbd>Q E</kbd> <span data-i18n>Yatış</span></div>
+            <div><kbd data-i18n>Tekerlek</kbd> <span data-i18n>Hız (serbest) / mesafe (takip)</span></div>
+            <div><kbd>Shift</kbd> <span data-i18n>10× hız</span> &nbsp; <kbd>Ctrl</kbd> <span data-i18n>0.1× hız</span></div>
+            <div><kbd data-i18n>Tık</kbd> <span data-i18n>Seç</span> &nbsp; <kbd data-i18n>Çift tık</kbd> <span data-i18n>Seç ve git</span></div>
+            <div><kbd>G</kbd> <span data-i18n>Git</span> &nbsp; <kbd>C</kbd> <span data-i18n>Ortala</span> &nbsp; <kbd>T</kbd> <span data-i18n>Takip modu</span></div>
+            <div><kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> <span data-i18n>Zaman geri / durdur / ileri</span> &nbsp; <kbd>\</kbd> <span data-i18n>Şimdi</span></div>
+            <div><kbd>O</kbd> <span data-i18n>Yörüngeler</span> &nbsp; <kbd>N</kbd> <span data-i18n>Etiketler</span> &nbsp; <kbd>;</kbd> <span data-i18n>Izgara</span></div>
+            <div><kbd>1–9, 0</kbd> <span data-i18n>Gezegenlere git</span> &nbsp; <kbd>H</kbd> <span data-i18n>Dünya</span></div>
+            <div><kbd data-i18n>Yıldıza tık</kbd> <span data-i18n>Seç</span> &nbsp; <kbd>G</kbd> <span data-i18n>Yıldızlar arası uçuş</span> &nbsp; <kbd>Home</kbd> <span data-i18n>Güneş Sistemi</span></div>
+            <div><kbd data-i18n>Galaksiye tık</kbd> <span data-i18n>Seç</span> &nbsp; <kbd>G</kbd> <span data-i18n>Galaksiler arası uçuş</span> &nbsp; <kbd>M</kbd> <span data-i18n>Samanyolu'na dışarıdan bak</span></div>
+            <div><kbd data-i18n>Ara</kbd> <span data-i18n>Sirius, HIP 71683, Andromeda, M87, Sagittarius A*, Tarantula… (109 000 gerçek yıldız, 55 gerçek galaksi, 14 kara delik, 9 pulsar, 26 bulutsu/küme/rekor yıldız + prosedürel evren)</span></div>
+            <div><kbd>U</kbd> <span data-i18n>Görev planlayıcı: kalkış–hedef–araç seç, Lambert/Hohmann transferi ve isteğe bağlı sapan (gravity assist) hesaplanır, Δv bütçesiyle karşılaştırılır;</span> <kbd data-i18n>Fırlat</kbd> <span data-i18n>ile aracı canlı izle. Star Trek / Star Wars / The Expanse gemileri warp, hiperuzay ve sürekli ivmeyle yıldızlararası hedeflere gider</span></div>
+            <div><kbd>Tab</kbd> <span data-i18n>Arayüzü gizle</span> &nbsp; <kbd>P</kbd> <span data-i18n>Ekran görüntüsü</span> &nbsp; <kbd>Esc</kbd> <span data-i18n>Seçimi bırak</span></div>
+            <div><kbd data-i18n>Görmeye değecek yerler</kbd> <span data-i18n>Uzay araçları (Voyager, JWST, ISS…), kara delikler (Sgr A*, Cygnus X-1…), pulsarlar (Yengeç, Vela, Hulse–Taylor…), bulutsular ve kümeler (Orion, Tarantula, Ülker…), gezegenler, yıldızlar ve galaksilere tek tıkla uçuş</span></div>
+            <div><kbd data-i18n>Turlar</kbd> <span data-i18n>10 sesli rehberli ders (Güneş Sistemi, Mars ve robotları, Jüpiter, Satürn, uzay araçları, yıldızların yaşamı, kara delikler, pulsarlar, komşu yıldızlar, galaksiler): kamera her durağa uçar, anlatıcı eşzamanlı anlatır;</span> <kbd>Esc</kbd> <span data-i18n>turu bitirir</span></div>
+          </div>
+          <div class="help-credits">
+            <div class="panel-title small" data-i18n>Veri kaynakları ve lisanslar</div>
+            <p>
+              <span data-i18n>Yıldız kataloğu:</span> <a href="https://github.com/astronexus/HYG-Database" target="_blank" rel="noopener noreferrer">HYG Database v3</a> (David Nash, Astronexus) —
+              <a href="https://creativecommons.org/licenses/by-sa/4.0/" target="_blank" rel="noopener noreferrer">CC BY-SA 4.0</a>; <span data-i18n>Hipparcos, Yale BSC ve Gliese kataloglarından derlenmiştir.</span>
+              <span data-i18n>Gezegen yörünge elemanları: NASA/JPL (Standish, Keplerian Elements). Uzay aracı konumları: JPL Horizons (yaklaşık, 2025 başı).</span>
+              <span data-i18n>Uzay aracı 3B modelleri:</span> <a href="https://science.nasa.gov/3d-resources/" target="_blank" rel="noopener noreferrer">NASA 3D Resources</a> <span data-i18n>(kamu malı). Görev planlayıcı: patched-conic yaklaşımı (Lambert, Hohmann, tek sapan); bilim kurgu gemileri ilgili eserlerin hayranlık amaçlı, isimle anılan temsilleridir; modeller özgün ve şematiktir.</span>
+              <span data-i18n>Yüzey görüntüleri: Dünya —</span> <a href="https://www.earthdata.nasa.gov/engage/open-data-services-software/earthdata-developer-portal/gibs-api" target="_blank" rel="noopener noreferrer">NASA GIBS</a> (Blue Marble Next Generation, VIIRS Black Marble);
+              <span data-i18n>Ay —</span> <a href="https://trek.nasa.gov/moon/" target="_blank" rel="noopener noreferrer">NASA Moon Trek</a> <span data-i18n>(LRO WAC mozaiği); Mars —</span> <a href="https://trek.nasa.gov/mars/" target="_blank" rel="noopener noreferrer">NASA Mars Trek</a> (Viking MDIM 2.1); <span data-i18n>Merkür, Venüs, Jüpiter ve Satürn uyduları, Ceres ve Vesta —</span> <a href="https://trek.nasa.gov/" target="_blank" rel="noopener noreferrer">NASA Solar System Treks</a> <span data-i18n>(MESSENGER, Magellan, Galileo, Cassini ve Dawn mozaikleri; Venüs yüzeyi radar görüntüsüdür).</span> <span data-i18n>Tümü NASA kamu malıdır ve doğrudan NASA sunucularından akıtılır.</span>
+              <span data-i18n>Galaksi kataloğu: NED / literatür değerleri. Kara delikler: literatür değerleri (GRAVITY, EHT, Gaia DR3 vb.); görüntüleme Schwarzschild metriğinde gerçek zamanlı ışın izlemedir. Bulutsu, küme ve kalıntı yer imleri gerçek konumlarında, NASA/ESA Hubble (kamu malı) ve ESO (CC BY 4.0) fotoğraflarından türetilmiş üç boyutlu bulutlar olarak gösterilir; fotoğrafı olmayanlar prosedürel temsildir. Pulsarlar: ATNF Pulsar Kataloğu değerleri; ışın geometrisi temsilîdir. Prosedürel yıldızlar, galaksiler ve kozmik ağ deterministik olarak üretilir; gerçek kataloglarla karıştırılmamalıdır.</span>
+            </p>
+            <p><span data-i18n>Your Eyes In Space bir</span> <a href="https://bigbrains.com.tr" target="_blank" rel="noopener noreferrer">BigBrains</a> <span data-i18n>ürünüdür. Kod</span> <a href="https://github.com/berkcomba/youreyesinspace" target="_blank" rel="noopener noreferrer">GitHub</a><span data-i18n>'da MIT lisansıyla açık kaynaktır; isim ve logo BigBrains markasıdır. © 2026</span></p>
+          </div>
+        </div>
+      </div>
+
+      <div id="toast" hidden></div>
+    </div>
+
+    <div id="loader">
+      <div class="loader-mark"></div>
+      <div class="loader-text" data-i18n>Evren hazırlanıyor…</div>
+    </div>
+
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>

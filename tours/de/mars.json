@@ -1,0 +1,202 @@
+{
+ "voice": "altair",
+ "locale": "de",
+ "steps": {
+  "curiosity": {
+   "hash": "79f27b91af06",
+   "duration": 38.07,
+   "sentences": [
+    {
+     "start": 0.1,
+     "end": 8.7,
+     "text": "Jetzt steigen wir zur Oberfläche hinab: vor Ihnen Curiosity, ein Roboter, eine Tonne schwer und so groß wie ein Auto."
+    },
+    {
+     "start": 8.7,
+     "end": 15.42,
+     "text": "Im August zweitausendzwölf landete er im Gale-Krater, an Seilen von einem Himmelskran herabgelassen."
+    },
+    {
+     "start": 15.42,
+     "end": 21.73,
+     "text": "Er erzeugt seine Energie aus der Wärme des Plutoniums, deshalb beeinträchtigen ihn Staubstürme nicht."
+    },
+    {
+     "start": 21.73,
+     "end": 31.31,
+     "text": "Er bewies, dass es auf dem Kraterboden einst einen See gab, der Millionen Jahre bestand, und fand die chemischen Bestandteile, die für das Leben nötig sind."
+    },
+    {
+     "start": 31.31,
+     "end": 38.07,
+     "text": "Seit mehr als zehn Jahren erklimmt er die Hänge des Mount Sharp und liest die Klimageschichte des Mars Schicht für Schicht."
+    }
+   ]
+  },
+  "deimos": {
+   "hash": "298c71e2469e",
+   "duration": 35.19,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 7,
+     "text": "Deimos, der kleinere und entferntere Mond des Mars: Sein Durchmesser beträgt etwa zwölf Kilometer."
+    },
+    {
+     "start": 7,
+     "end": 14.44,
+     "text": "Er umrundet den Planeten in dreißig Stunden; vom Marsboden aus gesehen ist er von einem hellen Stern nicht zu unterscheiden."
+    },
+    {
+     "start": 14.44,
+     "end": 20.79,
+     "text": "Seine Oberfläche ist glatter als die von Phobos, weil seine Krater mit einer dicken Staubschicht gefüllt sind."
+    },
+    {
+     "start": 20.79,
+     "end": 28.27,
+     "text": "Ob beide Monde eingefangene Asteroiden sind oder die Überreste einer gewaltigen Kollision, wird noch immer diskutiert."
+    },
+    {
+     "start": 28.27,
+     "end": 35.19,
+     "text": "Japans MMX-Mission wird zur Beantwortung dieser Frage eine Probe von Phobos entnehmen und zur Erde bringen."
+    }
+   ]
+  },
+  "finale": {
+   "hash": "a4becaca5e24",
+   "duration": 32.31,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 3.74,
+     "text": "Bevor wir den Mars verlassen, blicken wir noch einmal zurück."
+    },
+    {
+     "start": 3.74,
+     "end": 10.22,
+     "text": "Heute arbeiten in seiner Umlaufbahn und auf seiner Oberfläche fast ein Dutzend aktive Raumfahrzeuge."
+    },
+    {
+     "start": 10.22,
+     "end": 16.49,
+     "text": "Die Befunde sind stimmig: Der Mars war einst eine milde, feuchte und vielleicht bewohnbare Welt."
+    },
+    {
+     "start": 16.49,
+     "end": 24.17,
+     "text": "Als er sein Magnetfeld verlor, fegte der Sonnenwind seine Atmosphäre ins All, und der Planet wurde zu einer kalten Wüste."
+    },
+    {
+     "start": 24.17,
+     "end": 32.31,
+     "text": "Dennoch wird dies höchstwahrscheinlich der erste Planet sein, auf den die Menschheit eines Tages den Fuß setzt; unsere Mars-Tour ist zu Ende."
+    }
+   ]
+  },
+  "mars": {
+   "hash": "bdd55eb39436",
+   "duration": 45.43,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 6.94,
+     "text": "Willkommen zur Mars-Tour; der Rote Planet ist die Welt, zu der die Menschheit die meisten Raumfahrzeuge geschickt hat."
+    },
+    {
+     "start": 6.94,
+     "end": 15.58,
+     "text": "Sein Tag ähnelt dem der Erde sehr, vierundzwanzig Stunden und siebenunddreißig Minuten; gerade sehen Sie einen Marstag im Zeitraffer."
+    },
+    {
+     "start": 15.58,
+     "end": 23.79,
+     "text": "Seine Atmosphäre ist sehr dünn und besteht fast vollständig aus Kohlendioxid; die Durchschnittstemperatur beträgt minus sechzig Grad."
+    },
+    {
+     "start": 23.79,
+     "end": 32.09,
+     "text": "Das Hellas-Becken auf der Südhalbkugel ist die größte Einschlagsspur, zweitausenddreihundert Kilometer breit und neun Kilometer tief."
+    },
+    {
+     "start": 32.09,
+     "end": 38.83,
+     "text": "An seinen Polen gibt es Kappen aus Wassereis und Trockeneis; im Winter gefriert ein Viertel der Atmosphäre am Pol."
+    },
+    {
+     "start": 38.83,
+     "end": 45.43,
+     "text": "Die ausgetrockneten Flussbetten und alten Seeböden auf seiner Oberfläche flüstern, dass der Mars einst ganz anders war."
+    }
+   ]
+  },
+  "perseverance": {
+   "hash": "5d45f7ae2293",
+   "duration": 44.15,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 8.66,
+     "text": "Und Perseverance, der fortschrittlichste Roboter auf dem Mars; im Februar zweitausendeinundzwanzig landete er im Jezero-Krater."
+    },
+    {
+     "start": 8.66,
+     "end": 14.5,
+     "text": "Dies ist ein altes Delta, wo vor dreieinhalb Milliarden Jahren ein Fluss in einen See mündete."
+    },
+    {
+     "start": 14.5,
+     "end": 26.11,
+     "text": "Seine Aufgabe ist es, nach Spuren vergangenen mikrobiellen Lebens zu suchen und Gesteinsproben in Titanröhren zu füllen und zu hinterlassen, damit eine künftige Mission sie zur Erde bringt."
+    },
+    {
+     "start": 26.11,
+     "end": 37.15,
+     "text": "Der kleine Helikopter Ingenuity, den er mitbrachte, wurde das erste Fahrzeug, das auf einem anderen Planeten flog, und absolvierte zweiundsiebzig Flüge statt der geplanten fünf."
+    },
+    {
+     "start": 37.15,
+     "end": 44.15,
+     "text": "Das MOXIE-Experiment wiederum erzeugte Sauerstoff aus der Marsluft und ebnete so künftigen Astronauten den Weg."
+    }
+   ]
+  },
+  "phobos": {
+   "hash": "a216491724c8",
+   "duration": 44.15,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 8.4,
+     "text": "Phobos, der größere der beiden kleinen Monde des Mars: nur zweiundzwanzig Kilometer breit, ein kartoffelförmiger Fels."
+    },
+    {
+     "start": 8.4,
+     "end": 15.62,
+     "text": "Er umkreist den Planeten in sechstausend Kilometern Entfernung; das ist die nächste Mondumlaufbahn im Sonnensystem."
+    },
+    {
+     "start": 15.62,
+     "end": 24.39,
+     "text": "Er ist so schnell, dass er den Mars in sieben Stunden und neununddreißig Minuten umrundet; hier ist diese Runde, von oben und im Zeitraffer."
+    },
+    {
+     "start": 24.39,
+     "end": 30.19,
+     "text": "Vom Marsboden aus gesehen geht er im Westen auf und vier Stunden später im Osten unter."
+    },
+    {
+     "start": 30.19,
+     "end": 39.15,
+     "text": "Jedes Jahrhundert sinkt er um zwei Meter; in etwa fünfzig Millionen Jahren wird er entweder auf den Mars stürzen oder zerbrechen und zu einem Ring werden."
+    },
+    {
+     "start": 39.15,
+     "end": 44.15,
+     "text": "Der riesige Stickney-Krater bedeckt mit neun Kilometern Breite fast die Hälfte des Mondes."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,402 @@
+{
+ "voice": "altair",
+ "locale": "fr",
+ "steps": {
+  "earth": {
+   "hash": "44762fd4de31",
+   "duration": 43.51,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 6.2,
+     "text": "Et voici notre maison : la Terre, le seul endroit de l'univers dont nous sachions qu'il abrite la vie."
+    },
+    {
+     "start": 6.2,
+     "end": 12.54,
+     "text": "Soixante et onze pour cent de sa surface est couverte d'eau liquide ; c'est pourquoi elle apparaît bleue depuis l'espace."
+    },
+    {
+     "start": 12.54,
+     "end": 19.04,
+     "text": "Passons du côté nuit : les lumières des villes sont la signature d'une planète vivante, visible depuis l'espace."
+    },
+    {
+     "start": 19.04,
+     "end": 25.13,
+     "text": "Son puissant champ magnétique nous protège du vent solaire, la couche d'ozone filtre les rayons ultraviolets."
+    },
+    {
+     "start": 25.13,
+     "end": 34.29,
+     "text": "Cette photographie, prise en mille neuf cent soixante-douze par l'équipage d'Apollo dix-sept, la Bille bleue, est devenue l'une des images les plus reproduites de l'histoire."
+    },
+    {
+     "start": 34.29,
+     "end": 43.51,
+     "text": "L'attraction gravitationnelle de la Lune, en maintenant stable l'inclinaison de l'axe, assure la régularité des saisons ; reculons maintenant et suivons son tour d'un mois."
+    }
+   ]
+  },
+  "jupiter": {
+   "hash": "8cb15fa9592e",
+   "duration": 41.27,
+   "sentences": [
+    {
+     "start": 0.1,
+     "end": 6.42,
+     "text": "Jupiter, le roi des planètes : sa masse vaut deux fois et demie la somme de toutes les autres planètes."
+    },
+    {
+     "start": 6.42,
+     "end": 14.16,
+     "text": "Lorsque nous plaçons à côté de lui une Terre à l'échelle réelle, la différence est frappante : mille trois cents Terres tiennent à l'intérieur."
+    },
+    {
+     "start": 14.16,
+     "end": 21.77,
+     "text": "Il n'a pas de surface ; les bandes colorées que vous voyez sont d'immenses ceintures de nuages dans une atmosphère d'hydrogène et d'hélium."
+    },
+    {
+     "start": 21.77,
+     "end": 28.15,
+     "text": "La Grande Tache rouge est une tempête qui dure depuis au moins trois cent cinquante ans et qui est plus grande que la Terre."
+    },
+    {
+     "start": 28.15,
+     "end": 33.95,
+     "text": "Le jour de ce géant ne dure que dix heures ; en ce moment, vous regardez un jour de Jupiter en accéléré."
+    },
+    {
+     "start": 33.95,
+     "end": 41.27,
+     "text": "Plus de quatre-vingt-quinze lunes connues tournent autour de lui ; Galilée en a découvert quatre en mille six cent dix, avec son petit télescope."
+    }
+   ]
+  },
+  "mars": {
+   "hash": "f70623b51f9a",
+   "duration": 45.75,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 4.66,
+     "text": "Mars, la planète rouge, doit sa couleur au fer rouillé de sa surface."
+    },
+    {
+     "start": 4.66,
+     "end": 13.62,
+     "text": "Son diamètre est environ la moitié de celui de la Terre ; mais sa superficie de terres égale presque l'ensemble des terres de la Terre, car il n'a pas d'océan."
+    },
+    {
+     "start": 13.62,
+     "end": 21.42,
+     "text": "Il abrite le plus grand volcan du système solaire : Olympus Mons, haut de vingt-deux kilomètres, fait deux fois et demie l'Everest."
+    },
+    {
+     "start": 21.42,
+     "end": 28.93,
+     "text": "Le canyon Valles Marineris, long de quatre mille kilomètres, est assez long pour traverser de bout en bout le continent américain."
+    },
+    {
+     "start": 28.93,
+     "end": 38.53,
+     "text": "Il y a des milliards d'années, des rivières et des lacs couvraient sa surface ; aujourd'hui, des robots comme Curiosity et Perseverance cherchent les traces de cette eau."
+    },
+    {
+     "start": 38.53,
+     "end": 45.75,
+     "text": "Son jour ressemble beaucoup au nôtre, vingt-quatre heures et trente-sept minutes ; son année, elle, dure six cent quatre-vingt-sept jours."
+    }
+   ]
+  },
+  "mercury": {
+   "hash": "234cf5cd4757",
+   "duration": 46.71,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 5.4,
+     "text": "Notre première étape est Mercure : la plus petite planète, et la plus proche du Soleil."
+    },
+    {
+     "start": 5.4,
+     "end": 11.62,
+     "text": "Un tour autour du Soleil ne lui prend que quatre-vingt-huit jours ; en ce moment, vous regardez ce tour en accéléré."
+    },
+    {
+     "start": 11.62,
+     "end": 17.56,
+     "text": "En revanche, il tourne très lentement sur lui-même : un jour mercurien dure deux années mercuriennes."
+    },
+    {
+     "start": 17.56,
+     "end": 28.09,
+     "text": "Son atmosphère est si ténue qu'elle en est pour ainsi dire inexistante ; c'est pourquoi le côté jour monte à quatre cent trente degrés, tandis que le côté nuit descend à moins cent quatre-vingts degrés."
+    },
+    {
+     "start": 28.09,
+     "end": 39.79,
+     "text": "Le bassin Caloris, dans l'hémisphère nord, est une immense cicatrice d'impact large de mille cinq cents kilomètres ; la collision qui a formé ce bassin a même soulevé des collines à l'exact opposé de la planète."
+    },
+    {
+     "start": 39.79,
+     "end": 46.71,
+     "text": "En ce moment, BepiColombo, la sonde commune de l'Europe et du Japon, est en route vers Mercure pour entrer en orbite autour de lui."
+    }
+   ]
+  },
+  "moon": {
+   "hash": "6bf6510288ba",
+   "duration": 47.67,
+   "sentences": [
+    {
+     "start": 0.1,
+     "end": 7.26,
+     "text": "La Lune est l'unique satellite naturel de la Terre, et le seul autre corps céleste sur lequel des humains aient posé le pied."
+    },
+    {
+     "start": 7.26,
+     "end": 13.14,
+     "text": "Regardez comme elle est petite à côté de la Terre : son diamètre n'est environ que le quart de celui de la Terre."
+    },
+    {
+     "start": 13.14,
+     "end": 22.62,
+     "text": "En mille neuf cent soixante-neuf, Apollo onze s'est posé dans la mer de la Tranquillité ; Neil Armstrong et Buzz Aldrin ont marché deux heures et demie à la surface."
+    },
+    {
+     "start": 22.62,
+     "end": 30.63,
+     "text": "Jusqu'en mille neuf cent soixante-douze, douze astronautes au total ont marché sur la Lune et ont rapporté trois cent quatre-vingt-deux kilogrammes de roches."
+    },
+    {
+     "start": 30.63,
+     "end": 39.61,
+     "text": "Le cratère Tycho, aux rayons brillants dans le sud, est la trace d'une collision d'il y a cent huit millions d'années ; ses rayons s'étendent sur des milliers de kilomètres."
+    },
+    {
+     "start": 39.61,
+     "end": 47.67,
+     "text": "La Lune nous montre toujours la même face, car sa rotation est verrouillée sur son orbite ; chaque année, elle s'éloigne de nous d'environ quatre centimètres."
+    }
+   ]
+  },
+  "neptune": {
+   "hash": "783f2f93dfce",
+   "duration": 43.83,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 6.68,
+     "text": "Neptune, la planète la plus éloignée du Soleil ; il a été découvert non pas au télescope, mais sur le papier."
+    },
+    {
+     "start": 6.68,
+     "end": 15.44,
+     "text": "Des mathématiciens qui examinaient les écarts de l'orbite d'Uranus ont calculé sa position, et en mille huit cent quarante-six il a été trouvé exactement là."
+    },
+    {
+     "start": 15.44,
+     "end": 21.82,
+     "text": "Un tour autour du Soleil lui prend cent soixante-cinq ans ; depuis sa découverte, il n'en a accompli qu'un seul."
+    },
+    {
+     "start": 21.82,
+     "end": 27.33,
+     "text": "Ses vents dépassent deux mille cent kilomètres à l'heure ; ce sont les vents les plus rapides du système solaire."
+    },
+    {
+     "start": 27.33,
+     "end": 35.37,
+     "text": "Lorsque Voyager deux est passée à proximité en mille neuf cent quatre-vingt-neuf, elle a vu une tempête de la taille de la Terre : la Grande Tache sombre."
+    },
+    {
+     "start": 35.37,
+     "end": 43.83,
+     "text": "Sa grande lune Triton tourne en sens inverse ; c'est probablement un objet capturé de la ceinture de Kuiper, et un jour elle se disloquera pour devenir un anneau."
+    }
+   ]
+  },
+  "pluto": {
+   "hash": "35270833f43e",
+   "duration": 40.63,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 8.22,
+     "text": "Notre dernière étape est Pluton ; découvert en mille neuf cent trente, il a été considéré comme la neuvième planète jusqu'en deux mille six."
+    },
+    {
+     "start": 8.22,
+     "end": 14.6,
+     "text": "En fait, il est même plus petit que notre Lune : cela se voit clairement lorsque nous les plaçons côte à côte."
+    },
+    {
+     "start": 14.6,
+     "end": 20.04,
+     "text": "Jusqu'à ce que New Horizons passe à proximité en deux mille quinze, il n'était qu'un point flou."
+    },
+    {
+     "start": 20.04,
+     "end": 29.99,
+     "text": "La sonde a trouvé à sa surface une forme de cœur géante, des glaciers d'azote et des montagnes de glace d'eau ; la température de surface est de moins deux cent trente degrés."
+    },
+    {
+     "start": 29.99,
+     "end": 37.17,
+     "text": "Son satellite Charon est si grand que les deux tournent ensemble autour d'un centre de masse commun, situé dans l'espace qui les sépare."
+    },
+    {
+     "start": 37.17,
+     "end": 40.63,
+     "text": "Notre visite du système solaire s'achève ici ; bon voyage."
+    }
+   ]
+  },
+  "saturn": {
+   "hash": "578d8f4b1b9f",
+   "duration": 39.67,
+   "sentences": [
+    {
+     "start": 0.1,
+     "end": 4.56,
+     "text": "Saturne est sans aucun doute la planète la plus élégante du système solaire."
+    },
+    {
+     "start": 4.56,
+     "end": 10.86,
+     "text": "Ses anneaux sont composés en majorité de glace d'eau, et leur largeur atteint deux cent quatre-vingt mille kilomètres."
+    },
+    {
+     "start": 10.86,
+     "end": 19.76,
+     "text": "Mais, lorsque nous les regardons exactement par la tranche, ils disparaissent presque : leur épaisseur n'est, dans la plupart des endroits, que d'environ dix mètres."
+    },
+    {
+     "start": 19.76,
+     "end": 25.71,
+     "text": "La planète elle-même est si légère que, si vous la placiez dans un océan assez grand, elle flotterait."
+    },
+    {
+     "start": 25.71,
+     "end": 31.53,
+     "text": "Au pôle nord tourne une mystérieuse tempête hexagonale, dont chaque côté est aussi grand que la Terre."
+    },
+    {
+     "start": 31.53,
+     "end": 39.67,
+     "text": "La sonde Cassini a étudié ce système pendant treize ans et, en deux mille dix-sept, a achevé sa mission en plongeant dans l'atmosphère de la planète."
+    }
+   ]
+  },
+  "sun": {
+   "hash": "0c743fb63f7b",
+   "duration": 47.35,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 6.18,
+     "text": "Bienvenue dans la visite du système solaire ; notre voyage commence au centre de tout, le Soleil."
+    },
+    {
+     "start": 6.18,
+     "end": 14.16,
+     "text": "Cette étoile, âgée de quatre milliards et demi d'années, porte à elle seule quatre-vingt-dix-neuf virgule huit pour cent de la masse totale du système."
+    },
+    {
+     "start": 14.16,
+     "end": 25.75,
+     "text": "Pour voir à quel point elle est grande, plaçons à côté d'elle une Terre à l'échelle réelle : cent neuf Terres se rangent côte à côte le long de son diamètre, et un million trois cent mille d'entre elles tiennent à l'intérieur."
+    },
+    {
+     "start": 25.75,
+     "end": 34.91,
+     "text": "Sa surface est à cinq mille cinq cents degrés, son cœur à quinze millions de degrés ; chaque seconde, elle transforme six cents millions de tonnes d'hydrogène en hélium."
+    },
+    {
+     "start": 34.91,
+     "end": 42.11,
+     "text": "Reculons maintenant et suivons le voyage de la lumière : la lumière qui quitte le Soleil atteint la Terre en huit minutes et vingt secondes."
+    },
+    {
+     "start": 42.11,
+     "end": 47.35,
+     "text": "Ainsi, chaque fois que vous regardez le Soleil, vous voyez en réalité son état d'il y a huit minutes."
+    }
+   ]
+  },
+  "uranus": {
+   "hash": "e413a6d63abf",
+   "duration": 37.11,
+   "sentences": [
+    {
+     "start": 0.1,
+     "end": 5.7,
+     "text": "Uranus, la planète couchée sur le flanc : son axe est incliné de quatre-vingt-dix-huit degrés."
+    },
+    {
+     "start": 5.7,
+     "end": 11.92,
+     "text": "Il tourne donc autour du Soleil en roulant, pour ainsi dire ; suivons d'en haut son tour de quatre-vingt-quatre ans."
+    },
+    {
+     "start": 11.92,
+     "end": 16.14,
+     "text": "C'est pourquoi ses pôles vivent quarante-deux ans de jour, et quarante-deux ans de nuit."
+    },
+    {
+     "start": 16.14,
+     "end": 22.59,
+     "text": "Comme le gaz méthane absorbe la lumière rouge, il apparaît bleu-vert, et il a lui aussi de fins anneaux sombres."
+    },
+    {
+     "start": 22.59,
+     "end": 30.81,
+     "text": "C'est la première planète découverte au télescope, par William Herschel, en mille sept cent quatre-vingt-un ; de près, seule Voyager deux l'a vu."
+    },
+    {
+     "start": 30.81,
+     "end": 37.11,
+     "text": "Le télescope James-Webb, lui, a photographié ses anneaux et sa calotte polaire avec cette netteté en deux mille vingt-trois."
+    }
+   ]
+  },
+  "venus": {
+   "hash": "ed29e16c9379",
+   "duration": 47.03,
+   "sentences": [
+    {
+     "start": 0.1,
+     "end": 7.82,
+     "text": "Vénus est considérée comme la jumelle de la Terre par sa taille ; lorsque nous les plaçons côte à côte, la différence est presque invisible."
+    },
+    {
+     "start": 7.82,
+     "end": 14.96,
+     "text": "Mais la ressemblance s'arrête là : les nuages d'acide sulfurique que vous voyez en ce moment cachent entièrement le monde en dessous."
+    },
+    {
+     "start": 14.96,
+     "end": 27.01,
+     "text": "Retirons les nuages : en dessous, un enfer, chauffé à quatre cent soixante-cinq degrés par l'effet de serre d'une épaisse atmosphère de dioxyde de carbone, et dont la pression est quatre-vingt-douze fois celle de la Terre."
+    },
+    {
+     "start": 27.01,
+     "end": 34.09,
+     "text": "À la surface, le plomb fond ; la plus haute montagne ici, ce sont les monts Maxwell, hauts de onze kilomètres."
+    },
+    {
+     "start": 34.09,
+     "end": 41.49,
+     "text": "Seul le radar a pu voir cette surface ; les sondes soviétiques Venera, elles, n'ont tenu au plus que deux heures après l'atterrissage."
+    },
+    {
+     "start": 41.49,
+     "end": 47.03,
+     "text": "Vénus tourne en outre en sens inverse, et très lentement : un de ses jours est plus long qu'une de ses années."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,187 @@
+{
+ "voice": "altair",
+ "locale": "tr",
+ "steps": {
+  "enceladus": {
+   "hash": "6e7abaa73cfc",
+   "duration": 37.11,
+   "sentences": [
+    {
+     "start": 0.1,
+     "end": 7.16,
+     "text": "Enceladus yalnızca beş yüz kilometre çapında ama Güneş Sistemi'nin en ilgi çekici dünyalarından biri."
+    },
+    {
+     "start": 7.16,
+     "end": 15.82,
+     "text": "Güney kutbundaki kaplan çizgisi denilen dört çatlaktan yüzlerce gayzer, su buharı ve buz kristallerini uzaya püskürtür."
+    },
+    {
+     "start": 15.82,
+     "end": 24.75,
+     "text": "Cassini bu fıskiyelerin içinden uçtu ve tuz, organik moleküller ve hidrojen buldu; tam da yaşam için gereken malzemeler."
+    },
+    {
+     "start": 24.75,
+     "end": 31.99,
+     "text": "Bu buz taneleri Satürn'ün E halkasını besler; Enceladus, Satürn'ün etrafını otuz üç saatte dolaşır."
+    },
+    {
+     "start": 31.99,
+     "end": 37.11,
+     "text": "Yüzeyi taze kar gibi bembeyazdır ve Güneş ışığının neredeyse tamamını yansıtır."
+    }
+   ]
+  },
+  "iapetus": {
+   "hash": "f1d0a8f00e8f",
+   "duration": 38.39,
+   "sentences": [
+    {
+     "start": 0.1,
+     "end": 9.48,
+     "text": "Son durağımız Iapetus, Güneş Sistemi'nin en tuhaf aylarından biri: bir yarısı kar kadar beyaz, diğer yarısı kömür kadar kara."
+    },
+    {
+     "start": 9.48,
+     "end": 19.35,
+     "text": "Yörüngesinde hep aynı yüzü öne baktığı için dış halkalardan gelen koyu tozu süpürür; ısınan koyu bölgelerden buz buharlaşıp parlak tarafa yağar."
+    },
+    {
+     "start": 19.35,
+     "end": 28.53,
+     "text": "Ekvatorunun tam ortasında on üç kilometre yüksekliğinde, bin üç yüz kilometre uzunluğunda bir dağ sırtı uzanır; bu da ona ceviz görünümü verir."
+    },
+    {
+     "start": 28.53,
+     "end": 36.95,
+     "text": "Satürn'den üç buçuk milyon kilometre uzakta, yetmiş dokuz günde bir tur atar; halkaları yukarıdan görebilen tek büyük ay odur."
+    },
+    {
+     "start": 36.95,
+     "end": 38.39,
+     "text": "Satürn turumuz sona erdi."
+    }
+   ]
+  },
+  "mimas": {
+   "hash": "c1055dd01da6",
+   "duration": 28.87,
+   "sentences": [
+    {
+     "start": 0.06,
+     "end": 7.74,
+     "text": "Mimas'ı gördüğünüz anda tanırsınız: dev Herschel Krateri ona Yıldız Savaşları'ndaki Ölüm Yıldızı'nın görünümünü verir."
+    },
+    {
+     "start": 7.74,
+     "end": 12.8,
+     "text": "Krater yüz otuz kilometre genişliğindedir; yani ayın çapının üçte biri."
+    },
+    {
+     "start": 12.8,
+     "end": 17.53,
+     "text": "Bu çarpışma biraz daha şiddetli olsaydı Mimas paramparça olurdu."
+    },
+    {
+     "start": 17.53,
+     "end": 28.87,
+     "text": "İki bin yirmi dörtte yörüngesindeki küçük sallantılar incelendiğinde şaşırtıcı bir sonuç çıktı: bu donmuş görünen küçük ayın buz kabuğunun altında genç bir okyanus olabilir."
+    }
+   ]
+  },
+  "rings": {
+   "hash": "f0677d62198e",
+   "duration": 35.83,
+   "sentences": [
+    {
+     "start": 0.06,
+     "end": 10.34,
+     "text": "Şimdi halkalara daha yakından bakalım: bu dev disk aslında tek bir yapı değil, mikroskobik tozdan ev büyüklüğüne kadar milyarlarca buz parçasından oluşur."
+    },
+    {
+     "start": 10.34,
+     "end": 19.07,
+     "text": "Genişliği iki yüz seksen bin kilometreyi aşar ama kenarından bakınca neredeyse yok olur: kalınlığı çoğu yerde on metreden azdır."
+    },
+    {
+     "start": 19.07,
+     "end": 21.99,
+     "text": "Ölçekli bir kâğıt yaprağından bile incedir."
+    },
+    {
+     "start": 21.99,
+     "end": 27.63,
+     "text": "Aradaki en büyük boşluk olan Cassini Bölümü'nü küçük ay Mimas'ın kütle çekimi açar."
+    },
+    {
+     "start": 27.63,
+     "end": 35.83,
+     "text": "Halkalar muhtemelen yalnızca birkaç yüz milyon yaşında ve yavaş yavaş gezegene yağıyorlar; yüz milyon yıl içinde kaybolabilirler."
+    }
+   ]
+  },
+  "saturn": {
+   "hash": "023fbbd3fe02",
+   "duration": 34.23,
+   "sentences": [
+    {
+     "start": 0.1,
+     "end": 7.66,
+     "text": "Satürn turuna hoş geldiniz: Güneş'ten altıncı gezegen, çapıyla Dünya'nın dokuz katı büyüklüğünde bir gaz devi."
+    },
+    {
+     "start": 7.66,
+     "end": 13.9,
+     "text": "Yanına gerçek ölçekli bir Dünya koyduğumuzda, halkaların bile ne kadar geniş olduğu ortaya çıkar."
+    },
+    {
+     "start": 13.9,
+     "end": 18.69,
+     "text": "Yoğunluğu sudan düşüktür; bu, bir gezegen için benzersizdir."
+    },
+    {
+     "start": 18.69,
+     "end": 25.37,
+     "text": "Ekvatorunda rüzgârlar saatte bin sekiz yüz kilometreye ulaşır ve günü yalnızca on buçuk saat sürer."
+    },
+    {
+     "start": 25.37,
+     "end": 34.23,
+     "text": "Cassini aracı iki bin dörtten iki bin on yediye kadar on üç yıl boyunca bu sistemi inceledi ve görevini gezegenin atmosferine dalarak tamamladı."
+    }
+   ]
+  },
+  "titan": {
+   "hash": "22bd15ec1f65",
+   "duration": 38.07,
+   "sentences": [
+    {
+     "start": 0.06,
+     "end": 5.92,
+     "text": "Titan, Satürn'ün en büyük ayı ve Güneş Sistemi'nde kalın bir atmosferi olan tek ay."
+    },
+    {
+     "start": 5.92,
+     "end": 14.8,
+     "text": "Ay'ımızdan bir buçuk kat büyüktür; azot ağırlıklı atmosferi Dünya'nınkinden yüzde elli daha yoğundur ve turuncu bir pusla yüzeyi gizler."
+    },
+    {
+     "start": 14.8,
+     "end": 24.47,
+     "text": "Pusun altına bakalım: yüzeyinde sıvı metan ve etandan göller, nehirler ve yağmurlar vardır; eksi yüz seksen derecede su kaya kadar serttir."
+    },
+    {
+     "start": 24.47,
+     "end": 30.89,
+     "text": "İki bin beşte Huygens sondası yüzeyine indi ve buz çakıllarıyla kaplı bir nehir yatağı fotoğrafladı."
+    },
+    {
+     "start": 30.89,
+     "end": 38.07,
+     "text": "NASA'nın Dragonfly adlı nükleer enerjili dronu iki bin otuz dörtte buraya ulaşıp kum tepelerinin üzerinde uçacak."
+    }
+   ]
+  }
+ }
+}

@@ -1,0 +1,187 @@
+{
+ "voice": "altair",
+ "locale": "de",
+ "steps": {
+  "callisto": {
+   "hash": "1bc4dc44495c",
+   "duration": 28.47,
+   "sentences": [
+    {
+     "start": 0.04,
+     "end": 4.52,
+     "text": "Kallisto, der äußerste und ruhigste der vier Galileischen Monde."
+    },
+    {
+     "start": 4.52,
+     "end": 12,
+     "text": "Ihre Oberfläche ist die am dichtesten verkraterte im Sonnensystem; seit vier Milliarden Jahren hat sie sich fast nicht verändert."
+    },
+    {
+     "start": 12,
+     "end": 19.57,
+     "text": "Weil sie weit von Jupiter entfernt ist, wird sie von der Gezeitenheizung nicht beeinflusst und bleibt außerhalb der Strahlungsgürtel."
+    },
+    {
+     "start": 19.57,
+     "end": 28.47,
+     "text": "Das macht sie zum sichersten Kandidaten für eine bemannte Basis in der Zukunft; es gibt auch Hinweise darauf, dass sich unter ihr ein Ozean befinden könnte."
+    }
+   ]
+  },
+  "europa": {
+   "hash": "670085c79ec1",
+   "duration": 34.23,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 4.28,
+     "text": "Europa, die vielversprechendste Adresse auf der Suche nach Leben."
+    },
+    {
+     "start": 4.28,
+     "end": 14.6,
+     "text": "Sie ist etwas kleiner als unser Mond; doch unter ihrer glatten Eiskruste vermutet man einen globalen Ozean, der doppelt so viel Wasser enthält wie alle Ozeane der Erde."
+    },
+    {
+     "start": 14.6,
+     "end": 22.47,
+     "text": "Die braunen Linien auf der Oberfläche sind Stellen, an denen das Eis aufgebrochen ist und das Wasser darunter nach oben gesickert ist."
+    },
+    {
+     "start": 22.47,
+     "end": 34.23,
+     "text": "Die Raumsonde Europa Clipper der NASA wurde zweitausendvierundzwanzig gestartet und wird zweitausenddreißig mit etwa fünfzig nahen Vorbeiflügen untersuchen, ob dieser Ozean bewohnbar ist."
+    }
+   ]
+  },
+  "ganymede": {
+   "hash": "1788025f8428",
+   "duration": 39.35,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 3.44,
+     "text": "Ganymed, der größte Mond des Sonnensystems."
+    },
+    {
+     "start": 3.44,
+     "end": 9.36,
+     "text": "Er ist sogar größer als der Planet Merkur; wenn wir sie nebeneinanderstellen, können Sie das sehen."
+    },
+    {
+     "start": 9.36,
+     "end": 20.97,
+     "text": "Er ist der einzige bekannte Mond mit einem eigenen Magnetfeld; dieses Feld bildet eine kleine Blase innerhalb des Magnetfelds von Jupiter und erzeugt an seinen Polen Polarlichter."
+    },
+    {
+     "start": 20.97,
+     "end": 29.25,
+     "text": "Seine Oberfläche hat zwei verschiedene Alter: dunkle, kraterreiche alte Gebiete und helle, gefurchte jüngere Gebiete."
+    },
+    {
+     "start": 29.25,
+     "end": 39.35,
+     "text": "Auch unter seiner Eiskruste gibt es einen Ozean; die Sonde JUICE der Europäischen Weltraumorganisation wird zweitausendeinunddreißig in eine Umlaufbahn um ihn eintreten."
+    }
+   ]
+  },
+  "io": {
+   "hash": "b6ee4bdbb202",
+   "duration": 35.19,
+   "sentences": [
+    {
+     "start": 0.1,
+     "end": 3.46,
+     "text": "Io, die vulkanischste Welt des Sonnensystems."
+    },
+    {
+     "start": 3.46,
+     "end": 11.62,
+     "text": "Sie wird ständig zwischen der Schwerkraft Jupiters und der anderen Monde gequetscht und gedehnt; diese Gezeitenheizung schmilzt ihr Inneres."
+    },
+    {
+     "start": 11.62,
+     "end": 24.77,
+     "text": "Auf ihrer Oberfläche gibt es mehr als vierhundert aktive Vulkane, und einige schleudern Lava Hunderte von Kilometern hoch; der größte, Loki Patera, ist ein Lavasee von zweihundert Kilometern Breite."
+    },
+    {
+     "start": 24.77,
+     "end": 30.19,
+     "text": "Die gelben, orangefarbenen und roten Farben stammen von Schwefel und Schwefelverbindungen."
+    },
+    {
+     "start": 30.19,
+     "end": 35.19,
+     "text": "Ihre Oberfläche erneuert sich so schnell, dass es auf ihr fast keine Einschlagskrater gibt."
+    }
+   ]
+  },
+  "juno": {
+   "hash": "cadc18d6dc91",
+   "duration": 38.71,
+   "sentences": [
+    {
+     "start": 0.06,
+     "end": 7.76,
+     "text": "Schauen wir uns zum Schluss Juno an: Diese NASA-Sonde trat im Juli zweitausendsechzehn in die Umlaufbahn um Jupiter ein."
+    },
+    {
+     "start": 7.76,
+     "end": 18.16,
+     "text": "Sie ist das erste Raumfahrzeug, das so weit von der Sonne entfernt mit Sonnenenergie arbeitet; ihre drei riesigen Paneele nehmen so viel Platz ein wie ein Basketballfeld."
+    },
+    {
+     "start": 18.16,
+     "end": 25.37,
+     "text": "Zum Schutz vor der Strahlung kreist sie auf einer langen, elliptischen Bahn über die Pole; hier ist diese Bahn, beschleunigt."
+    },
+    {
+     "start": 25.37,
+     "end": 32.91,
+     "text": "Bei jedem Vorbeiflug fliegt sie einige tausend Kilometer über den Wolken und entdeckte an Jupiters Polen riesige Zyklone."
+    },
+    {
+     "start": 32.91,
+     "end": 38.71,
+     "text": "Sie zeigte, dass sein Kern größer und diffuser ist als angenommen; unsere Jupitertour endet hier."
+    }
+   ]
+  },
+  "jupiter": {
+   "hash": "b0ce6d5659b6",
+   "duration": 48.95,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 5.64,
+     "text": "Willkommen im Jupitersystem; dieser Riese ist beinahe wie ein kleines Sonnensystem."
+    },
+    {
+     "start": 5.64,
+     "end": 11.94,
+     "text": "Mehr als fünfundneunzig Monde kreisen um ihn; schauen wir uns die Bahnen der vier größten von oben an."
+    },
+    {
+     "start": 11.94,
+     "end": 27.91,
+     "text": "Io umrundet ihn in zwei Tagen, Europa in dreieinhalb Tagen, Ganymed in sieben Tagen und Kallisto in siebzehn Tagen; die inneren drei sind miteinander gekoppelt, und wenn Io vier Umläufe vollendet, vollendet Europa zwei und Ganymed einen."
+    },
+    {
+     "start": 27.91,
+     "end": 36.17,
+     "text": "Der Planet ist so groß, dass eintausenddreihundert Erden in ihn hineinpassen, und sein Magnetfeld ist die größte Struktur im Sonnensystem."
+    },
+    {
+     "start": 36.17,
+     "end": 46.03,
+     "text": "Im Jahr eintausendsechshundertzehn entdeckte Galileo diese vier Monde mit seinem kleinen Teleskop; es war der erste Beweis dafür, dass sich nicht alles um die Erde dreht."
+    },
+    {
+     "start": 46.03,
+     "end": 48.95,
+     "text": "Jetzt werden wir diese vier Monde der Reihe nach besuchen."
+    }
+   ]
+  }
+ }
+}

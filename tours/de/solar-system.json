@@ -1,0 +1,402 @@
+{
+ "voice": "altair",
+ "locale": "de",
+ "steps": {
+  "earth": {
+   "hash": "02bac939f0e5",
+   "duration": 47.67,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 7.04,
+     "text": "Und hier ist unser Zuhause: die Erde, der einzige Ort im Universum, von dem wir wissen, dass er Leben beherbergt."
+    },
+    {
+     "start": 7.04,
+     "end": 13.6,
+     "text": "Einundsiebzig Prozent ihrer Oberfläche sind von flüssigem Wasser bedeckt; deshalb erscheint sie aus dem All blau."
+    },
+    {
+     "start": 13.6,
+     "end": 20.58,
+     "text": "Wechseln wir auf die Nachtseite: Die Lichter der Städte sind die aus dem All sichtbare Signatur eines lebendigen Planeten."
+    },
+    {
+     "start": 20.58,
+     "end": 27.01,
+     "text": "Ihr starkes Magnetfeld schützt uns vor dem Sonnenwind, die Ozonschicht filtert die ultravioletten Strahlen."
+    },
+    {
+     "start": 27.01,
+     "end": 37.81,
+     "text": "Dieses Foto, das die Besatzung von Apollo siebzehn im Jahr neunzehnhundertzweiundsiebzig aufnahm, die Blaue Murmel, wurde zu einem der am häufigsten vervielfältigten Bilder der Geschichte."
+    },
+    {
+     "start": 37.81,
+     "end": 47.67,
+     "text": "Die Anziehungskraft des Mondes hält die Achsneigung stabil und sorgt so für regelmäßige Jahreszeiten; ziehen wir uns nun zurück und verfolgen wir seinen einmonatigen Umlauf."
+    }
+   ]
+  },
+  "jupiter": {
+   "hash": "654fae8a2888",
+   "duration": 44.79,
+   "sentences": [
+    {
+     "start": 0.12,
+     "end": 7.2,
+     "text": "Jupiter, der König der Planeten: Seine Masse beträgt das Zweieinhalbfache aller anderen Planeten zusammen."
+    },
+    {
+     "start": 7.2,
+     "end": 14.92,
+     "text": "Stellen wir eine maßstabsgetreue Erde daneben, ist der Unterschied verblüffend: In ihn passen eintausenddreihundert Erden."
+    },
+    {
+     "start": 14.92,
+     "end": 22.93,
+     "text": "Er hat keine Oberfläche; die farbigen Bänder, die Sie sehen, sind gewaltige Wolkengürtel in der Atmosphäre aus Wasserstoff und Helium."
+    },
+    {
+     "start": 22.93,
+     "end": 30.33,
+     "text": "Der Große Rote Fleck ist ein Sturm, der seit mindestens dreihundertfünfzig Jahren andauert und größer ist als die Erde."
+    },
+    {
+     "start": 30.33,
+     "end": 36.55,
+     "text": "Der Tag dieses Riesen dauert nur zehn Stunden; gerade sehen Sie einen Jupitertag im Zeitraffer."
+    },
+    {
+     "start": 36.55,
+     "end": 44.79,
+     "text": "Um ihn kreisen mehr als fünfundneunzig bekannte Monde; vier davon entdeckte Galileo im Jahr sechzehnhundertzehn mit seinem kleinen Teleskop."
+    }
+   ]
+  },
+  "mars": {
+   "hash": "b2d55518f703",
+   "duration": 49.91,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 5.38,
+     "text": "Der Rote Planet Mars nimmt seine Farbe vom verrosteten Eisen auf seiner Oberfläche."
+    },
+    {
+     "start": 5.38,
+     "end": 14.5,
+     "text": "Sein Durchmesser beträgt etwa die Hälfte des irdischen; doch seine Landfläche entspricht fast der gesamten Landfläche der Erde, denn er hat keinen Ozean."
+    },
+    {
+     "start": 14.5,
+     "end": 23.42,
+     "text": "Er beherbergt den größten Vulkan des Sonnensystems: Der zweiundzwanzig Kilometer hohe Olympus Mons ist zweieinhalbmal so hoch wie der Everest."
+    },
+    {
+     "start": 23.42,
+     "end": 32.39,
+     "text": "Die viertausend Kilometer lange Schlucht Valles Marineris ist so lang, dass sie den amerikanischen Kontinent von einem Ende zum anderen durchqueren würde."
+    },
+    {
+     "start": 32.39,
+     "end": 41.75,
+     "text": "Vor Milliarden von Jahren gab es auf seiner Oberfläche Flüsse und Seen; heute suchen Roboter wie Curiosity und Perseverance nach den Spuren dieses Wassers."
+    },
+    {
+     "start": 41.75,
+     "end": 49.91,
+     "text": "Sein Tag ähnelt unserem sehr, vierundzwanzig Stunden und siebenunddreißig Minuten; sein Jahr dauert sechshundertsiebenundachtzig Tage."
+    }
+   ]
+  },
+  "mercury": {
+   "hash": "74bac62d8c23",
+   "duration": 49.59,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 5.34,
+     "text": "Unsere erste Station ist Merkur: der kleinste Planet und der sonnennächste."
+    },
+    {
+     "start": 5.34,
+     "end": 11.6,
+     "text": "Ein Umlauf um die Sonne dauert nur achtundachtzig Tage; gerade sehen Sie diesen Umlauf im Zeitraffer."
+    },
+    {
+     "start": 11.6,
+     "end": 18.02,
+     "text": "Dagegen dreht er sich sehr langsam um die eigene Achse: Ein Merkurtag dauert zwei Merkurjahre."
+    },
+    {
+     "start": 18.02,
+     "end": 28.51,
+     "text": "Seine Atmosphäre ist so dünn, dass sie kaum vorhanden ist; deshalb steigt die Tagseite auf vierhundertdreißig Grad, während die Nachtseite auf minus hundertachtzig Grad fällt."
+    },
+    {
+     "start": 28.51,
+     "end": 41.23,
+     "text": "Das Caloris-Becken auf der Nordhalbkugel ist eine gewaltige Einschlagsspur von tausendfünfhundert Kilometern Breite; der Einschlag, der es schuf, hat sogar auf der genau gegenüberliegenden Seite des Planeten Hügel aufgeworfen."
+    },
+    {
+     "start": 41.23,
+     "end": 49.59,
+     "text": "Gerade ist die gemeinsame Sonde Europas und Japans, BepiColombo, auf dem Weg zu ihm, um in die Umlaufbahn von Merkur einzutreten."
+    }
+   ]
+  },
+  "moon": {
+   "hash": "03a25b0d4be8",
+   "duration": 48.95,
+   "sentences": [
+    {
+     "start": 0.06,
+     "end": 7.34,
+     "text": "Der Mond ist der einzige natürliche Satellit der Erde und der einzige andere Himmelskörper, den Menschen betreten haben."
+    },
+    {
+     "start": 7.34,
+     "end": 13.24,
+     "text": "Sehen Sie, wie klein er neben der Erde ist: Sein Durchmesser beträgt nur ein Viertel des irdischen."
+    },
+    {
+     "start": 13.24,
+     "end": 22.48,
+     "text": "Im Jahr neunzehnhundertneunundsechzig landete Apollo elf im Meer der Ruhe; Neil Armstrong und Buzz Aldrin gingen zweieinhalb Stunden auf der Oberfläche."
+    },
+    {
+     "start": 22.48,
+     "end": 30.85,
+     "text": "Bis neunzehnhundertzweiundsiebzig gingen insgesamt zwölf Astronauten auf dem Mond und brachten dreihundertzweiundachtzig Kilogramm Gestein mit."
+    },
+    {
+     "start": 30.85,
+     "end": 40.47,
+     "text": "Der Tycho-Krater im Süden mit hellen Strahlen ist die Spur eines Einschlags vor hundertacht Millionen Jahren; seine Strahlen reichen tausende Kilometer weit."
+    },
+    {
+     "start": 40.47,
+     "end": 48.95,
+     "text": "Der Mond zeigt uns immer dieselbe Seite, weil seine Drehung an seine Umlaufbahn gebunden ist; jedes Jahr entfernt er sich um etwa vier Zentimeter von uns."
+    }
+   ]
+  },
+  "neptune": {
+   "hash": "32f666f58d44",
+   "duration": 54.71,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 8.1,
+     "text": "Neptun, der von der Sonne am weitesten entfernte Planet; er wurde nicht mit dem Teleskop entdeckt, sondern auf dem Papier."
+    },
+    {
+     "start": 8.1,
+     "end": 19.64,
+     "text": "Mathematiker, die die Abweichungen in der Umlaufbahn von Uranus untersuchten, berechneten seinen Ort, und im Jahr achtzehnhundertsechsundvierzig wurde er genau dort gefunden."
+    },
+    {
+     "start": 19.64,
+     "end": 26.98,
+     "text": "Ein Umlauf um die Sonne dauert hundertfünfundsechzig Jahre; seit seiner Entdeckung hat er nur einen Umlauf vollendet."
+    },
+    {
+     "start": 26.98,
+     "end": 34.03,
+     "text": "Seine Winde überschreiten zweitausendeinhundert Kilometer in der Stunde; das sind die schnellsten Winde im Sonnensystem."
+    },
+    {
+     "start": 34.03,
+     "end": 43.31,
+     "text": "Als Voyager zwei im Jahr neunzehnhundertneunundachtzig an ihm vorbeiflog, sah sie einen Sturm von der Größe der Erde: den Großen Dunklen Fleck."
+    },
+    {
+     "start": 43.31,
+     "end": 54.71,
+     "text": "Sein großer Mond Triton umkreist ihn in entgegengesetzter Richtung; wahrscheinlich ist er ein eingefangenes Objekt des Kuipergürtels und wird eines Tages auseinanderbrechen und zu einem Ring werden."
+    }
+   ]
+  },
+  "pluto": {
+   "hash": "772e0682af51",
+   "duration": 44.47,
+   "sentences": [
+    {
+     "start": 0.1,
+     "end": 8.62,
+     "text": "Unsere letzte Station ist Pluto; er wurde im Jahr neunzehnhundertdreißig entdeckt und galt bis zweitausendsechs als neunter Planet."
+    },
+    {
+     "start": 8.62,
+     "end": 14.66,
+     "text": "Eigentlich ist er sogar kleiner als unser Mond: Stellen wir sie nebeneinander, wird das deutlich."
+    },
+    {
+     "start": 14.66,
+     "end": 21.5,
+     "text": "Bis New Horizons im Jahr zweitausendfünfzehn an ihm vorbeiflog, war er nichts weiter als ein verschwommener Punkt."
+    },
+    {
+     "start": 21.5,
+     "end": 32.27,
+     "text": "Die Sonde fand auf seiner Oberfläche eine riesige Herzform, Stickstoffgletscher und Berge aus Wassereis; die Oberflächentemperatur beträgt minus zweihundertdreißig Grad."
+    },
+    {
+     "start": 32.27,
+     "end": 40.85,
+     "text": "Sein Mond Charon ist so groß, dass die beiden gemeinsam um einen gemeinsamen Massenschwerpunkt kreisen, der im Zwischenraum zwischen ihnen liegt."
+    },
+    {
+     "start": 40.85,
+     "end": 44.47,
+     "text": "Hier endet unsere Tour durch das Sonnensystem; gute Reise."
+    }
+   ]
+  },
+  "saturn": {
+   "hash": "fe21814e043d",
+   "duration": 43.51,
+   "sentences": [
+    {
+     "start": 0.1,
+     "end": 4.62,
+     "text": "Saturn ist ohne Zweifel der eleganteste Planet des Sonnensystems."
+    },
+    {
+     "start": 4.62,
+     "end": 11.88,
+     "text": "Seine Ringe bestehen überwiegend aus Wassereis und erreichen eine Breite von zweihundertachtzigtausend Kilometern."
+    },
+    {
+     "start": 11.88,
+     "end": 19.64,
+     "text": "Doch blicken wir genau von der Kante, verschwinden sie fast: Ihre Dicke beträgt an den meisten Stellen nur etwa zehn Meter."
+    },
+    {
+     "start": 19.64,
+     "end": 26.49,
+     "text": "Der Planet selbst ist so leicht, dass er schwimmen würde, setzte man ihn in einen ausreichend großen Ozean."
+    },
+    {
+     "start": 26.49,
+     "end": 33.27,
+     "text": "Am Nordpol dreht sich ein geheimnisvoller sechseckiger Sturm, bei dem jede Seite so groß ist wie die Erde."
+    },
+    {
+     "start": 33.27,
+     "end": 43.51,
+     "text": "Die Sonde Cassini untersuchte dieses System dreizehn Jahre lang und beendete im Jahr zweitausendsiebzehn ihre Mission, indem sie in die Atmosphäre des Planeten eintauchte."
+    }
+   ]
+  },
+  "sun": {
+   "hash": "bf2c5334b4ab",
+   "duration": 51.19,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 6.74,
+     "text": "Willkommen zur Tour durch das Sonnensystem; unsere Reise beginnt im Zentrum von allem, bei der Sonne."
+    },
+    {
+     "start": 6.74,
+     "end": 14.48,
+     "text": "Dieser viereinhalb Milliarden Jahre alte Stern trägt allein neunundneunzig Komma acht Prozent der Gesamtmasse des Systems."
+    },
+    {
+     "start": 14.48,
+     "end": 27.79,
+     "text": "Um zu sehen, wie groß sie ist, stellen wir eine maßstabsgetreue Erde daneben: Entlang ihres Durchmessers reihen sich hundertneun Erden nebeneinander, und in ihr finden eine Million dreihunderttausend Erden Platz."
+    },
+    {
+     "start": 27.79,
+     "end": 38.27,
+     "text": "Ihre Oberfläche hat fünftausendfünfhundert Grad, ihr Kern fünfzehn Millionen Grad; jede Sekunde wandelt sie sechshundert Millionen Tonnen Wasserstoff in Helium um."
+    },
+    {
+     "start": 38.27,
+     "end": 46.81,
+     "text": "Ziehen wir uns nun zurück und verfolgen wir die Reise des Lichts: Das Licht, das die Sonne verlässt, erreicht die Erde in acht Minuten und zwanzig Sekunden."
+    },
+    {
+     "start": 46.81,
+     "end": 51.19,
+     "text": "Wenn Sie also zur Sonne blicken, sehen Sie in Wahrheit, wie sie vor acht Minuten war."
+    }
+   ]
+  },
+  "uranus": {
+   "hash": "205a9fc6e458",
+   "duration": 40.31,
+   "sentences": [
+    {
+     "start": 0.08,
+     "end": 6.56,
+     "text": "Uranus, der auf der Seite liegende Planet: Seine Achse ist um achtundneunzig Grad geneigt."
+    },
+    {
+     "start": 6.56,
+     "end": 13.02,
+     "text": "Er rollt also gewissermaßen um die Sonne; verfolgen wir seinen vierundachtzig Jahre langen Umlauf von oben."
+    },
+    {
+     "start": 13.02,
+     "end": 18.4,
+     "text": "Deshalb erleben seine Pole zweiundvierzig Jahre lang Tag und zweiundvierzig Jahre lang Nacht."
+    },
+    {
+     "start": 18.4,
+     "end": 24.95,
+     "text": "Weil Methangas das rote Licht absorbiert, erscheint er blaugrün, und auch er hat dünne, dunkle Ringe."
+    },
+    {
+     "start": 24.95,
+     "end": 33.67,
+     "text": "Er ist der erste Planet, den William Herschel im Jahr siebzehnhunderteinundachtzig mit dem Teleskop entdeckte; aus der Nähe sah ihn nur Voyager zwei."
+    },
+    {
+     "start": 33.67,
+     "end": 40.31,
+     "text": "Das James-Webb-Teleskop bildete im Jahr zweitausenddreiundzwanzig seine Ringe und seine Polkappe in dieser Schärfe ab."
+    }
+   ]
+  },
+  "venus": {
+   "hash": "102a30abea5d",
+   "duration": 47.03,
+   "sentences": [
+    {
+     "start": 0.1,
+     "end": 7.04,
+     "text": "Venus gilt von der Größe her als Zwilling der Erde; stellen wir sie nebeneinander, ist der Unterschied kaum zu sehen."
+    },
+    {
+     "start": 7.04,
+     "end": 14.5,
+     "text": "Doch die Ähnlichkeit endet hier: Die Schwefelsäurewolken, die Sie gerade sehen, verbergen die Welt darunter vollständig."
+    },
+    {
+     "start": 14.5,
+     "end": 28.27,
+     "text": "Nehmen wir die Wolken fort: Darunter liegt eine Hölle, durch den Treibhauseffekt der dicken Kohlendioxidatmosphäre auf vierhundertfünfundsechzig Grad aufgeheizt und mit einem Druck, der zweiundneunzigmal so hoch ist wie auf der Erde."
+    },
+    {
+     "start": 28.27,
+     "end": 34.37,
+     "text": "An der Oberfläche schmilzt Blei; der höchste Berg hier sind die elf Kilometer hohen Maxwell-Berge."
+    },
+    {
+     "start": 34.37,
+     "end": 41.71,
+     "text": "Diese Oberfläche konnte nur Radar sehen; die sowjetischen Venera-Sonden hielten nach der Landung höchstens zwei Stunden durch."
+    },
+    {
+     "start": 41.71,
+     "end": 47.03,
+     "text": "Venus dreht sich außerdem rückläufig und sehr langsam: Ein Tag ist länger als ein Jahr."
+    }
+   ]
+  }
+ }
+}
